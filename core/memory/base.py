@@ -1,9 +1,5 @@
-"""
-Abstract base class for memory implementations
+"""定义记忆条目与存储后端协议。"""
 
-Author: Development Team
-Date: 2026-09-27
-"""
 from abc import ABC, abstractmethod
 from typing import Any, Dict, List, Optional
 from dataclasses import dataclass

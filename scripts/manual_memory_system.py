@@ -1,9 +1,4 @@
-"""
-记忆系统集成测试
-
-Author: Development Team
-Date: 2026-09-27
-"""
+"""手动验证记忆存储、会话隔离与相似度检索。"""
 
 import asyncio
 import sys
@@ -335,7 +330,6 @@ async def run_all_tests():
     # 测试 7: 向量相似度
     results["向量相似度"] = await test_memory_vector_similarity()
 
-    # 打印总结
     print("\n" + "=" * 60)
     print("测试总结")
     print("=" * 60)

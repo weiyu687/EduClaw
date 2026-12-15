@@ -1,9 +1,5 @@
-"""
-Memory integration utilities for Agent
+"""为 Agent 准备会话记忆上下文。"""
 
-Author: Development Team
-Date: 2026-09-27
-"""
 from typing import Any, Dict, List, Optional
 from .memory_manager import MemoryManager
 from .chroma_storage import ChromaStorageBackend
@@ -43,7 +39,6 @@ async def integrate_memory_with_agent(
     Returns:
         str: 增强后的回复（包含相关记忆的上下文）
     """
-    # 设置会话上下文
     memory_manager.set_session(session_id, user_id)
 
     # 召回相关记忆

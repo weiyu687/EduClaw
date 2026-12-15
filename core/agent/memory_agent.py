@@ -1,9 +1,5 @@
-"""
-Integration of Memory System with EduClawAgent
+"""将会话记忆接入 Agent 的对话流程。"""
 
-Author: Development Team
-Date: 2026-09-27
-"""
 from typing import Optional
 from langchain_core.messages import HumanMessage
 

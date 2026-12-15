@@ -41,6 +41,18 @@ async def cli(directory, session, text, console):
         )
         return
     action = parts[1]
+    if action == "open" and len(parts) < 3:
+        raise ValueError("用法：/终端 打开 <目录>")
+    if action in {"send", "agent"} and len(parts) != 4:
+        raise ValueError("用法：/终端 发送 <ID> <内容> 或 /终端 代理 <ID> <目标>")
+    if action in {"read", "close", "interrupt", "approve", "trust", "revoke"}:
+        if len(parts) != 3:
+            raise ValueError(f"用法：/term {action} <ID>")
+    elif action == "list":
+        if len(parts) != 2:
+            raise ValueError("用法：/终端 列表")
+    elif action not in {"open", "send", "agent"}:
+        raise ValueError("未知终端操作，输入 /终端 查看用法。")
     args = {}
     if action == 'open':
         cwd = text.split(maxsplit=2)[2]

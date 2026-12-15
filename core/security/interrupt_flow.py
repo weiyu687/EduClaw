@@ -1,4 +1,4 @@
-"""Phase 5.6: checkpointed human-in-the-loop approval boundary.
+"""checkpointed human-in-the-loop approval boundary.
 
 Only the trusted CLI can execute MCP tools. Graph nodes only suspend and
 record the result; they never perform a side effect or grant permissions.

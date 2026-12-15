@@ -1,10 +1,4 @@
-"""
-连接 Agent 和 Docker
-支持 [代码段] 和 [本地 Python 文件] 执行
-
-Author: Gongmin Wei
-Date: 2026-04-07
-"""
+"""为沙箱验收连接 Docker 执行环境。"""
 
 import os
 import docker

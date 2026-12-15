@@ -1,4 +1,4 @@
-"""Phase 5.11: conservative goal specification and evidence-backed answer verification.
+"""conservative goal specification and evidence-backed answer verification.
 
 Tool-free verification only. All durable records are session scoped. No automatic tool replay.
 """

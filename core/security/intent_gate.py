@@ -1,4 +1,4 @@
-"""Phase 5.10a.1e: conservative answer-vs-tool gate.
+"""conservative answer-vs-tool gate.
 
 A model can recommend a tool, but cannot authorize code execution.  Explicit
 execution language is required in the original user request.

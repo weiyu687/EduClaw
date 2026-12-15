@@ -1,9 +1,5 @@
-"""
-EduClaw MCP Client 封装
+"""管理 MCP 客户端连接和工具调用。"""
 
-Author: Gongmin Wei
-Date: 2026-04-01
-"""
 import os
 import sys
 import asyncio

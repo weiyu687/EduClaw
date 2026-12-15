@@ -1,9 +1,5 @@
-"""
-Chroma vector database implementation for memory
+"""通过 Chroma 持久化和检索向量记忆。"""
 
-Author: Development Team
-Date: 2026-09-27
-"""
 import os
 import uuid
 from typing import Any, Dict, List, Optional
@@ -36,7 +32,6 @@ class ChromaStorageBackend(BaseMemory):
         self.persist_dir = persist_dir
         self.collection_name = collection_name
 
-        # 初始化 Chroma 客户端
         settings = Settings(
             is_persistent=True,
             persist_directory=persist_dir,
@@ -45,7 +40,6 @@ class ChromaStorageBackend(BaseMemory):
 
         self.client = chromadb.Client(settings)
 
-        # 获取或创建记忆集合
         self.collection = self.client.get_or_create_collection(
             name=collection_name,
             metadata={"hnsw:space": "cosine"}
@@ -130,7 +124,6 @@ class ChromaStorageBackend(BaseMemory):
     async def update(self, memory_id: str, content: str, metadata: Optional[Dict[str, Any]] = None) -> bool:
         """更新现有记忆"""
         try:
-            # 获取原有元数据
             existing = await asyncio.to_thread(
                 self.collection.get,
                 ids=[memory_id]

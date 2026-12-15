@@ -1,4 +1,4 @@
-"""Phase 5.3b: explicit approval + scoped, read-only MCP task execution.
+"""explicit approval + scoped, read-only MCP task execution.
 
 No automatic retry of interrupted executions. Separate LangGraph thread for
 steps; no reuse of the conversational thread/checkpoint.

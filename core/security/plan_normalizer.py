@@ -1,7 +1,7 @@
-"""Phase 5.12.2a: normalize legacy planner references before checkpoint creation.
+"""normalize legacy planner references before checkpoint creation.
 
 Only an AST Name load of ``previous_result`` is accepted as an implicit reference.
-It is replaced with the Phase 5.12.1 immutable JSON result syntax, never
+It is replaced with the immutable JSON result syntax, never
 with an ambient Python variable. Unknown implicit names are not guessed.
 """
 import ast
@@ -24,7 +24,7 @@ def normalize_plan(steps):
             try:
                 tree = ast.parse(code)
             except SyntaxError as exc:
-                # Phase 5.12.1 {{step:...}} placeholders are not Python syntax.
+                # {{step:...}} placeholders are not Python syntax.
                 if '{{step:' in code and 'previous_result' not in code:
                     normalized.append(new_step)
                     continue

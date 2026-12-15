@@ -1,9 +1,5 @@
-"""
-学习LangChain模型实例化与工具调用
+"""演示 LangChain 模型初始化与工具调用。"""
 
-Author: Gongmin Wei
-Date: 2026-03-30
-"""
 import os
 from dotenv import load_dotenv
 from langchain_openai import ChatOpenAI

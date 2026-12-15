@@ -1,4 +1,4 @@
-"""Phase 5: durable, session-scoped, manual task planning.
+"""durable, session-scoped, manual task planning.
 
 No tools are executed by this module. This is deliberately a safe foundation
 for later integration with approval-gated Agent execution.

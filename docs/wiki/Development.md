@@ -4,25 +4,24 @@
 
 | 目录 | 职责 |
 | --- | --- |
-| educlaw | 可独立安装的 SDK、应用内核、插件、模型与 HTTP 适配 |
-| educlaw/_shared | 工作台和 SDK 共用的状态、BM25 与 Skill 原语 |
-| examples/standalone-agent | 独立笔记业务与 agent 工具的组合示例 |
+| core/commands.py | 中英文命令与参数别名 |
+| core/skills | 内置技能与本地安装目录 |
 | web/src | React / TypeScript 工作台 |
 | core/gui | 本机 HTTP 服务、任务应用服务和 worker |
 | core/state | 会话、普通对话、任务建议与历史 |
 | core/security | 权限、审批、任务账本与恢复控制 |
 | core/terminal | ConPTY 服务、CLI/GUI 接口与 Agent 循环 |
-| core/tool_contracts、core/tools | 工具合同和实现 |
+| core/tool_contracts、core/tools | 工具契约和实现 |
 | skills、integrations | 工作方法、文件 MCP 与终端依赖 |
 | test、scripts | 回归测试与 Windows 实际验收 |
 
 ## 本地验证
 
-独立 SDK 使用 Python 3.11 或更高版本。在仓库根目录安装开发依赖后，可单独测试 SDK、命令选择和文档构建。
+使用 Python 3.11。在仓库根目录安装测试与文档依赖后，可以先验证命令解析、会话持久化、中文检索与文档生成。
 
 ```powershell
-python -m pip install -e ".[dev]"
-python -m pytest -q test/test_cli_recovery.py test/test_flow_view.py test/test_app_runtime.py test/test_docs_build.py
+python -m pip install -r requirements-dev.txt
+python -m pytest -q test/test_commands.py test/test_cli_recovery.py test/test_flow_view.py test/test_workbench_core.py test/test_docs_build.py
 ```
 
 完整工作台需先按[安装指南](Getting-Started.md)准备依赖。默认回归包括已有的历史用例，无需手写排除列表。
@@ -40,16 +39,9 @@ python -m scripts.windows_skill_flow_e2e
 
 ## Windows 端到端测试
 
-独立 SDK 的配置和隔离边界见[独立应用与插件 SDK](Application-Runtime.md)。先将 wheel 安装到单独的虚拟环境，然后验证双应用、业务数据隔离、工具调用和重启。此流程使用本地模型协议夹具，外部模型服务需单独验收。
+先运行 `python -m scripts.windows_commands_e2e` 验证 CLI 和本地 MCP，再用 `python -m scripts.windows_skill_flow_e2e` 检查技能挂载、任务状态和步骤结果。
 
-```powershell
-python -m pytest test/test_app_runtime.py -q
-python -I scripts/runtime_e2e.py --example examples/standalone-agent --work logs/runtime-e2e-new --report logs/runtime-verification.json
-```
-
-上述端到端命令要求使用已经安装当前 wheel 的 Python，并为 `--work` 选择尚不存在的目录；不依赖源码的 PYTHONPATH。
-
-需要 Playwright、本机 Edge、当前 Python 环境；按脚本准备真实模型、MCP、Node.js、Docker 和联网。安装浏览器测试库可使用 `python -m pip install playwright`，脚本使用系统 Edge。
+浏览器验收需要 Playwright、本机 Edge、当前 Python 环境；按脚本准备真实模型、MCP、Node.js、Docker 和联网。安装浏览器测试库可使用 `python -m pip install playwright`，脚本使用系统 Edge。
 
 | 脚本 | 主要验收 |
 | --- | --- |
@@ -86,7 +78,7 @@ python scripts/windows_docs_e2e.py
 
 先将文档修改与图片提交开发分支；Wiki 产物推送 Wiki 仓库的 master，站点产物推送项目 gh-pages。发布目录必须指向对应 checkout，不能把临时运行数据库混入提交。
 
-网站是纯静态文档，不部署本机 API。GitHub Pages 构建完成后检查在线图片与页面。阶段记录见 [开发进度](https://github.com/weiyu687/EduClaw/blob/codex/roadmap-development/docs/DEVELOPMENT_STATUS.md)。
+网站是纯静态文档，不部署本机 API。GitHub Pages 构建完成后检查在线图片与页面。阶段记录见 [开发进度](https://github.com/weiyu687/EduClaw/blob/main/docs/DEVELOPMENT_STATUS.md)。
 
 ## 贡献约定
 

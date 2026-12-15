@@ -1,9 +1,4 @@
-"""
-测试 tool: extract_pptx 提取 pptx 内容
-
-Author: Gongmin Wei
-Date: 2026-04-07
-"""
+"""检查幻灯片内容提取结果。"""
 
 import json
 from pptx import Presentation

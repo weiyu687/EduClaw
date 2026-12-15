@@ -1,9 +1,5 @@
-"""
-创建全局日志对象
+"""配置控制台输出与轮转日志。"""
 
-Author: Gongmin Wei
-Date: 2026-03-31
-"""
 import logging
 from pathlib import Path
 from logging.handlers import RotatingFileHandler

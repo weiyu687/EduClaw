@@ -1,4 +1,4 @@
-"""Phase 5.6b regression tests. Requires LangGraph and SQLite checkpoint package."""
+"""Regression tests for unified interruption handling. Requires LangGraph and SQLite checkpoint package."""
 
 import tempfile
 import unittest

@@ -47,12 +47,12 @@ def test_real_persistent_state_interaction_and_owner(runtime, tmp_path):
     tid = create(runtime, tmp_path)
     child = tmp_path / '子目录'
     child.mkdir()
+    # ConPTY can wrap the prompt. Verify the actual directory via a relative write.
+    eventually(lambda: '>' in runtime.call('owner', 'read', id=tid)['output'])
     send(runtime, tid, "$value='PERSISTED'; Set-Location './子目录'\r")
-    eventually(lambda: '子目录>' in runtime.call('owner', 'read', id=tid)['output'])
     send(runtime, tid, "$value | Set-Content './state.txt'; $answer=Read-Host 'ENTER_VALUE'\r")
-    eventually(lambda: (child / 'state.txt').exists())
+    eventually(lambda: 'ENTER_VALUE:' in runtime.call('owner', 'read', id=tid)['output'])
     assert (child / 'state.txt').read_text().strip() == 'PERSISTED'
-    time.sleep(0.3)
     send(runtime, tid, 'interactive-answer\r')
     send(runtime, tid, "$answer | Set-Content './answer.txt'\r")
     eventually(lambda: (child / 'answer.txt').exists())

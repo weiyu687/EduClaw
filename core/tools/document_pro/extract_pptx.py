@@ -1,9 +1,5 @@
-"""
-pptx 内容
+"""提取 PowerPoint 幻灯片内容。"""
 
-Author: Gongmin Wei
-Date: 2026-04-07
-"""
 import json
 from pptx import Presentation
 

@@ -1,9 +1,4 @@
-"""
-记忆系统与 Agent 集成的端到端测试
-
-Author: Development Team
-Date: 2026-09-27
-"""
+"""手动验证 Agent 多轮对话中的记忆读写。"""
 
 import asyncio
 import sys
@@ -29,7 +24,6 @@ async def test_agent_with_memory():
         print("\n1. 初始化 Agent...")
         agent = EduClawAgent(enable_memory=True)
 
-        # 设置会话上下文
         session_id = "education_session_001"
         student_id = "student_alice"
         agent.set_session_context(session_id, student_id)
@@ -240,7 +234,6 @@ async def main():
     results["记忆持久化"] = await test_memory_persistence()
     results["记忆禁用"] = await test_memory_disabled()
 
-    # 打印总结
     print("\n" + "=" * 60)
     print("端到端测试总结")
     print("=" * 60)

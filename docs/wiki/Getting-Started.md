@@ -1,8 +1,6 @@
 # 安装与启动
 
-## 先选择使用方式
-
-本页介绍 Windows 工作台和 CLI 的安装流程。若你需要为自己的应用复用 Agent 后端，请看[独立应用与插件 SDK](Application-Runtime.md)：Python 3.11+、独立安装包、独立数据与模型配置，不要求安装工作台前端、MCP 或 Docker。SDK 的离线 demo 只用于检查安装，真实模型需单独配置。
+在 Windows 上准备 Python 环境后，可以只启动 CLI，也可以构建并启动浏览器工作台。
 
 ## 环境准备
 
@@ -15,12 +13,12 @@
 | Docker，可运行 Linux 容器 | Python 代码沙箱；普通聊天和本机终端不依赖 Docker |
 | 模型服务与联网环境 | 模型规划、回复、公开查询 |
 
-**目前没有完整锁定的 Python 安装清单。** 以下不是全新机器的一键安装保证。后端环境需包含 LangChain、langchain-openai、LangGraph、langgraph-checkpoint-sqlite、MCP、python-dotenv、jsonschema、httpx、Docker SDK 及所用文档/检索工具的依赖。工具模块有启动时导入依赖；缺失时按错误中的模块核查。已有开发环境可继续使用；贡献依赖锁定与安装验证很有帮助。
+**目前没有完整锁定的 Python 安装清单。** 以下不是全新机器的一键安装保证。后端环境需包含 LangChain、langchain-openai、LangGraph、langgraph-checkpoint-sqlite、MCP、python-dotenv、jsonschema、httpx、Docker Python 客户端 及所用文档/检索工具的依赖。工具模块有启动时导入依赖；缺失时按错误中的模块核查。已有开发环境可继续使用；贡献依赖锁定与安装验证很有帮助。
 
 ## 获取当前开发版本
 
 ```powershell
-git clone --branch codex/roadmap-development https://github.com/weiyu687/EduClaw.git
+git clone https://github.com/weiyu687/EduClaw.git
 cd EduClaw
 ```
 

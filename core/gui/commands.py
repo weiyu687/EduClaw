@@ -1,36 +1,32 @@
 """Shared GUI command descriptions; contains no execution dispatcher."""
 
+from core.commands import command_aliases
+
 COMMANDS = [
     (
-        '/project',
+        '/projects',
         '项目工作区',
         'CLI：/projects、/project-new 名称、/project-use 编号、/project-show、/project-instructions 内容、/project-off；GUI 使用侧栏项目。',
-        'cli',
+        'projects',
     ),
     (
         '/library',
         '资料库',
         'CLI：/library add 文件路径、search 问题、list、mount ID、unmount ID、remove ID；GUI 使用侧栏资料库。',
-        'cli',
+        'library',
     ),
-    ('/memory', '会话记忆', 'CLI：/memory [检索词] 查看当前对话的摘要、预算和相关记忆。', 'cli'),
+    ('/memory', '会话记忆', 'CLI：/memory [检索词] 查看当前对话的摘要、预算和相关记忆。', 'memory'),
     (
         '/expert',
         '专家模式',
         'CLI：/expert list、use ID、off、show、status、import JSON路径、remove ID；GUI 使用侧栏专家模式。',
-        'cli',
+        'experts',
     ),
     (
         '/autonomy',
         '审批模式',
         'CLI：/autonomy strict|balanced|autonomous；自主执行需要确认，仅作用于当前对话。',
-        'cli',
-    ),
-    (
-        '/term',
-        '持续终端',
-        'CLI：/term open 目录，/term agent ID 目标；支持 send/read/approve/interrupt/close/trust/revoke。',
-        'cli',
+        'permissions',
     ),
     (
         '/终端',
@@ -58,7 +54,7 @@ COMMANDS = [
     ),
     ('/新建', '创建新会话', '新建一个独立会话，挂载设置独立保存。', 'new'),
     ('/任务', '查看任务', '查看当前会话的任务，点击卡片选择操作对象。', 'tasks'),
-    ('/流程', '逐步查看任务流程', 'GUI 点击流程节点查看输入与输出；CLI：/流程 任务编号。', 'cli'),
+    ('/流程', '逐步查看任务流程', 'GUI 点击流程节点查看输入与输出；CLI：/流程 任务编号。', 'steps'),
     ('/状态', '查看进度', '展示所选任务步骤和状态。', 'steps'),
     ('/结果', '查看结果', '展示所选任务保存的结果与摘要校验。', 'results'),
     ('/继续', '审阅代码', '打开当前 Python 步骤代码预览，仍需输入 EXECUTE。', 'execute'),
@@ -87,7 +83,7 @@ COMMANDS = [
         'CLI 用法：/mcp-tools [配置文件]；连接标准 MCP 并列出工具。',
         'cli',
     ),
-    ('/tool-modes', '查看工具权限', 'CLI 查看与 GUI 共用的工具策略和工作目录。', 'cli'),
+    ('/tool-modes', '查看工具权限', 'CLI 查看与 GUI 共用的工具策略和工作目录。', 'permissions'),
     (
         '/tool-mode',
         '设置工具权限',
@@ -108,4 +104,13 @@ COMMANDS = [
 
 
 def command_catalog():
-    return [dict(command=c, title=t, description=d, action=a) for c, t, d, a in COMMANDS]
+    return [
+        dict(
+            command=name,
+            aliases=command_aliases(name),
+            title=title,
+            description=description,
+            action=action,
+        )
+        for name, title, description, action in COMMANDS
+    ]

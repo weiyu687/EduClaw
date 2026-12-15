@@ -1,4 +1,4 @@
-"""Phase 5.10c: single, deny-by-default MCP operation policy.
+"""single, deny-by-default MCP operation policy.
 
 This module classifies operations only. It never grants access, consumes a
 read grant, issues an approval, or performs I/O. The gateway remains the

@@ -1,4 +1,4 @@
-"""Phase 5.12.3: durable human-reviewed replacement plans, no MCP execution."""
+"""durable human-reviewed replacement plans, no MCP execution."""
 import json
 import secrets
 import sqlite3

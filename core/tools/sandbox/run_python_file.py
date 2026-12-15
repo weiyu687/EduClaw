@@ -1,9 +1,5 @@
-"""
-Python 解释器， 支持运行本地 Python 文件
+"""在沙箱中执行本地 Python 文件。"""
 
-Author: Gongmin Wei
-Date: 2026-04-07
-"""
 from .docker_executor import DockerExecutor
 
 

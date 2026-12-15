@@ -1,4 +1,4 @@
-"""Phase 5.2: LLM drafts only; explicit, session-bound SQLite approval.
+"""LLM drafts only; explicit, session-bound SQLite approval.
 
 Never executes tools or uses the agent graph. Drafts are untrusted data.
 """

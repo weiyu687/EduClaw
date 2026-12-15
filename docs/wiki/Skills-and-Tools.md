@@ -109,4 +109,4 @@ description: 说明适用任务与工作方法
 
 配置是本机可信配置，stdio 会启动指定程序。令牌通过本地环境变量提供。**发现不是执行授权**：第三方工具需注册受信任契约、实现适配器、通过权限和实机测试，不能依靠服务自述或自主模式跳过这些步骤。
 
-开发入口：`core/tool_contracts/builtin.json`、`core/tools/__init__.py`；详见 [工具 SDK](https://github.com/weiyu687/EduClaw/blob/codex/roadmap-development/docs/TOOL_SDK.md)。权限规则见 [架构与安全](Architecture.md)。
+开发入口：`core/tool_contracts/builtin.json`、`core/tools/__init__.py`；详见 [工具契约](https://github.com/weiyu687/EduClaw/blob/main/docs/TOOL_CONTRACTS.md)。权限规则见 [架构与安全](Architecture.md)。

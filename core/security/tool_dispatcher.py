@@ -1,4 +1,4 @@
-"""Phase 5.5: model proposes a tool route; trusted CLI decides permissions.
+"""model proposes a tool route; trusted CLI decides permissions.
 
 The router has NO MCP access and cannot grant permissions. The gateway remains
 mandatory. Only explicit user-supplied local file paths may be auto-routed.

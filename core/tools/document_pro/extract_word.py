@@ -1,9 +1,5 @@
-"""
-提取 word 内容
-功能: 支持 doc/docx，文本与表格按物理顺序混合排列
-Author: Gongmin Wei
-Date: 2026-04-05
-"""
+"""按文档顺序提取 Word 段落与表格。"""
+
 import json
 import io
 from docx import Document

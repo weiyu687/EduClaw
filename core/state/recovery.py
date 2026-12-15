@@ -1,4 +1,4 @@
-"""Phase 4: conservative checkpoint-based recovery; never replay tools automatically.
+"""conservative checkpoint-based recovery; never replay tools automatically.
 
 Integrate with EduClawAgent's existing graph and StateManager. This module
 is intentionally separate to avoid replacing an unknown local agent_factory.py.

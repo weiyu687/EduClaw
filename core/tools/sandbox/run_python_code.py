@@ -1,9 +1,5 @@
-"""
-Python 解释器， 支持运行代码片段
+"""在沙箱中执行 Python 代码片段。"""
 
-Author: Gongmin Wei
-Date: 2026-04-07
-"""
 from .docker_executor import DockerExecutor
 
 
