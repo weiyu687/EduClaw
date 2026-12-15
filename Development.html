@@ -2,8 +2,8 @@
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="EduClaw 文档：测试与开发"><title>测试与开发 · EduClaw 文档</title>
 <link rel="stylesheet" href="style.css"><script src="search.js" defer></script></head>
-<body><a class="skip" href="#content">跳到正文</a><header><a class="brand" href="index.html">E <strong>EduClaw</strong><span>文档</span></a><div><a href="https://github.com/weiyu687/EduClaw/wiki">Wiki</a><a href="https://github.com/weiyu687/EduClaw">GitHub ↗</a></div></header>
-<div class="layout"><aside><label for="search">搜索文档</label><input id="search" type="search" placeholder="功能、指令、故障…"><nav aria-label="文档目录"><a  href="index.html">项目概览</a><a  href="Getting-Started.html">安装与启动</a><a  href="GUI-Guide.html">GUI 使用指南</a><a  href="Expert-Mode.html">专家模式与检索</a><a  href="Commands.html">指令参考</a><a  href="Skills-and-Tools.html">技能与工具</a><a  href="Architecture.html">架构与安全</a><a  href="Application-Runtime.html">独立应用与插件 SDK</a><a  href="Long-Workflows.html">多文件长流程</a><a aria-current="page" href="Development.html">测试与开发</a><a  href="Troubleshooting.html">常见问题</a></nav><p>让每一步，都有据可查。</p></aside>
+<body><a class="skip" href="#content">跳到正文</a><header><a class="brand" href="index.html"><img src="assets/logo.png" alt="EduClaw" width="162" height="38"><span>文档</span></a><div><a href="https://github.com/weiyu687/EduClaw/wiki">Wiki</a><a href="https://github.com/weiyu687/EduClaw">GitHub ↗</a></div></header>
+<div class="layout"><aside><label for="search">搜索文档</label><input id="search" type="search" placeholder="功能、指令、故障…"><nav aria-label="文档目录"><a  href="index.html">项目概览</a><a  href="Getting-Started.html">安装与启动</a><a  href="GUI-Guide.html">GUI 使用指南</a><a  href="Expert-Mode.html">专家模式与检索</a><a  href="Commands.html">指令参考</a><a  href="Skills-and-Tools.html">技能与工具</a><a  href="Architecture.html">架构与安全</a><a  href="Long-Workflows.html">多文件长流程</a><a aria-current="page" href="Development.html">测试与开发</a><a  href="Troubleshooting.html">常见问题</a></nav><p>让每一步，都有据可查。</p></aside>
 <main id="content"><div id="search-results" aria-live="polite"></div><article><h1>测试与开发</h1>
 <h2 id="section-1">代码入口</h2>
 <table>
@@ -15,16 +15,12 @@
 </thead>
 <tbody>
 <tr>
-<td>educlaw</td>
-<td>可独立安装的 SDK、应用内核、插件、模型与 HTTP 适配</td>
+<td>core/commands.py</td>
+<td>中英文命令与参数别名</td>
 </tr>
 <tr>
-<td>educlaw/_shared</td>
-<td>工作台和 SDK 共用的状态、BM25 与 Skill 原语</td>
-</tr>
-<tr>
-<td>examples/standalone-agent</td>
-<td>独立笔记业务与 agent 工具的组合示例</td>
+<td>core/skills</td>
+<td>内置技能与本地安装目录</td>
 </tr>
 <tr>
 <td>web/src</td>
@@ -48,7 +44,7 @@
 </tr>
 <tr>
 <td>core/tool_contracts、core/tools</td>
-<td>工具合同和实现</td>
+<td>工具契约和实现</td>
 </tr>
 <tr>
 <td>skills、integrations</td>
@@ -61,9 +57,9 @@
 </tbody>
 </table>
 <h2 id="section-2">本地验证</h2>
-<p>独立 SDK 使用 Python 3.11 或更高版本。在仓库根目录安装开发依赖后，可单独测试 SDK、命令选择和文档构建。</p>
-<pre><code class="language-powershell">python -m pip install -e &quot;.[dev]&quot;
-python -m pytest -q test/test_cli_recovery.py test/test_flow_view.py test/test_app_runtime.py test/test_docs_build.py
+<p>使用 Python 3.11。在仓库根目录安装测试与文档依赖后，可以先验证命令解析、会话持久化、中文检索与文档生成。</p>
+<pre><code class="language-powershell">python -m pip install -r requirements-dev.txt
+python -m pytest -q test/test_commands.py test/test_cli_recovery.py test/test_flow_view.py test/test_workbench_core.py test/test_docs_build.py
 </code></pre>
 <p>完整工作台需先按<a href="Getting-Started.html">安装指南</a>准备依赖。默认回归包括已有的历史用例，无需手写排除列表。</p>
 <pre><code class="language-powershell">python -m pytest -q
@@ -75,12 +71,8 @@ python -m scripts.windows_skill_flow_e2e
 </code></pre>
 <p><code>-m unit</code> 和 <code>-m integration</code> 可筛选已标记的用例。历史用例仍有一部分未标记，提交前应运行完整回归。旧版记忆脚本已移至 <code>scripts/manual_memory_system.py</code> 和 <code>scripts/manual_agent_memory_e2e.py</code>，需要单独配置模型和存储，在隔离环境用 <code>python -m scripts.manual_memory_system</code> 或 <code>python -m scripts.manual_agent_memory_e2e</code> 执行。</p>
 <h2 id="section-3">Windows 端到端测试</h2>
-<p>独立 SDK 的配置和隔离边界见<a href="Application-Runtime.html">独立应用与插件 SDK</a>。先将 wheel 安装到单独的虚拟环境，然后验证双应用、业务数据隔离、工具调用和重启。此流程使用本地模型协议夹具，外部模型服务需单独验收。</p>
-<pre><code class="language-powershell">python -m pytest test/test_app_runtime.py -q
-python -I scripts/runtime_e2e.py --example examples/standalone-agent --work logs/runtime-e2e-new --report logs/runtime-verification.json
-</code></pre>
-<p>上述端到端命令要求使用已经安装当前 wheel 的 Python，并为 <code>--work</code> 选择尚不存在的目录；不依赖源码的 PYTHONPATH。</p>
-<p>需要 Playwright、本机 Edge、当前 Python 环境；按脚本准备真实模型、MCP、Node.js、Docker 和联网。安装浏览器测试库可使用 <code>python -m pip install playwright</code>，脚本使用系统 Edge。</p>
+<p>先运行 <code>python -m scripts.windows_commands_e2e</code> 验证 CLI 和本地 MCP，再用 <code>python -m scripts.windows_skill_flow_e2e</code> 检查技能挂载、任务状态和步骤结果。</p>
+<p>浏览器验收需要 Playwright、本机 Edge、当前 Python 环境；按脚本准备真实模型、MCP、Node.js、Docker 和联网。安装浏览器测试库可使用 <code>python -m pip install playwright</code>，脚本使用系统 Edge。</p>
 <table>
 <thead>
 <tr>
