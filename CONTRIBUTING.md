@@ -2,10 +2,10 @@
 
 ## 准备环境
 
-使用 Python 3.11 和 Node.js 24。在仓库根目录执行以下命令。开发依赖覆盖独立 SDK、测试框架和文档构建。完整工作台另需[安装指南](docs/wiki/Getting-Started.md)中的模型客户端、MCP 和平台依赖。
+使用 Python 3.11 和 Node.js 24。在仓库根目录执行以下命令。开发依赖覆盖测试框架和文档构建。完整工作台另需[安装指南](docs/wiki/Getting-Started.md)中的模型客户端、MCP 和平台依赖。
 
 ```powershell
-python -m pip install -e ".[dev]"
+python -m pip install -r requirements-dev.txt
 npm ci --prefix web
 ```
 
@@ -17,15 +17,15 @@ npm ci --prefix web
 4. 根据变更运行[Windows 验收](docs/wiki/Development.md)，记录环境、结果和未验证的依赖。
 
 ```powershell
-python -m pytest -q test/test_cli_recovery.py test/test_flow_view.py
-python -m pytest -q test/test_app_runtime.py test/test_docs_build.py
-ruff format --check educlaw core/gui core/state core/skills core/terminal core/security/step_status.py core/usr/recovery.py test scripts/build_docs.py scripts/runtime_e2e.py
+python -m pytest -q test/test_commands.py test/test_cli_recovery.py test/test_flow_view.py
+python -m pytest -q test/test_workbench_core.py test/test_docs_build.py
+ruff format --check core/commands.py core/gui core/state core/skills core/terminal core/security/step_status.py core/usr/recovery.py test scripts/build_docs.py
 npm run format:check --prefix web
 npm test --prefix web
 npm run build --prefix web
 ```
 
-GitHub Actions 在 Windows 上检查上述范围，并将 wheel 装入独立环境运行双应用验收。完整工作台回归和依赖本机工具的验收在配置好的开发机执行。
+GitHub Actions 在 Windows 上检查上述范围。完整工作台回归和依赖本机工具的验收在配置好的开发机执行。
 
 ## 提交与评审
 

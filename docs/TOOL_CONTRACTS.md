@@ -1,6 +1,6 @@
-# 工具契约与开发适配器（SDK v1）
+# 工具契约与开发适配器
 
-本文适用于工作台的 `core/tool_contracts`。独立应用的插件注册见[运行时 SDK](wiki/Application-Runtime.md)。
+本文适用于工作台的 `core/tool_contracts`。
 
 工作台支持随应用发布的可信工具契约与显式绑定的 Python 适配器。MCP 发现的描述
 是未可信元数据，不能安装代码、注册权限或自动执行。暂不支持下载插件、运行任意
@@ -70,6 +70,6 @@ python scripts/windows_registry_e2e.py
 python scripts/windows_e2e.py
 ```
 
-SDK v1 只接收主版本 1。工具版本、输入或输出契约变更必须同步发布客户端和服务端，
+工具契约只接收主版本 1。工具版本、输入或输出契约变更必须同步发布客户端和服务端，
 重新检查权限。此增量没有删除或改写已有 SQLite 表；回滚前停止服务并备份数据，
 有 CSV 待处理任务时不能用不认识该工具的旧代码继续执行。

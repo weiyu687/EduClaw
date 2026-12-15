@@ -21,7 +21,6 @@ PAGES = [
     ('Commands', '指令参考'),
     ('Skills-and-Tools', '技能与工具'),
     ('Architecture', '架构与安全'),
-    ('Application-Runtime', '独立应用与插件 SDK'),
     ('Long-Workflows', '多文件长流程'),
     ('Development', '测试与开发'),
     ('Troubleshooting', '常见问题'),
@@ -89,6 +88,11 @@ def build(site, wiki=None):
                 '](../images/',
                 '](https://raw.githubusercontent.com/wiki/weiyu687/EduClaw/assets/ui/',
             )
+            if name == 'Home':
+                source = (
+                    '<img src="https://raw.githubusercontent.com/wiki/weiyu687/EduClaw/assets/logo.png" width="420" alt="EduClaw">\n\n'
+                    + source
+                )
             (wiki / f'{name}.md').write_text(source, encoding='utf-8')
         (wiki / '_Sidebar.md').write_text(
             '# EduClaw\n\n' + '\n'.join(f'- [{title}]({name})' for name, title in PAGES),
@@ -98,6 +102,7 @@ def build(site, wiki=None):
     for destination in [site] + ([wiki] if wiki else []):
         asset_dir = destination / 'assets' / 'ui'
         asset_dir.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(ROOT / 'assets' / 'logo.png', destination / 'assets' / 'logo.png')
         for source in (ROOT / 'docs' / 'images').glob('*.png'):
             shutil.copy2(source, asset_dir / source.name)
     renderer = MarkdownIt('commonmark', {'html': False}).enable('table')
@@ -126,7 +131,7 @@ def build(site, wiki=None):
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="EduClaw 文档：{html.escape(title)}"><title>{html.escape(title)} · EduClaw 文档</title>
 <link rel="stylesheet" href="style.css"><script src="search.js" defer></script></head>
-<body><a class="skip" href="#content">跳到正文</a><header><a class="brand" href="index.html">E <strong>EduClaw</strong><span>文档</span></a><div><a href="https://github.com/weiyu687/EduClaw/wiki">Wiki</a><a href="https://github.com/weiyu687/EduClaw">GitHub ↗</a></div></header>
+<body><a class="skip" href="#content">跳到正文</a><header><a class="brand" href="index.html"><img src="assets/logo.png" alt="EduClaw" width="162" height="38"><span>文档</span></a><div><a href="https://github.com/weiyu687/EduClaw/wiki">Wiki</a><a href="https://github.com/weiyu687/EduClaw">GitHub ↗</a></div></header>
 <div class="layout"><aside><label for="search">搜索文档</label><input id="search" type="search" placeholder="功能、指令、故障…"><nav aria-label="文档目录">{nav}</nav><p>让每一步，都有据可查。</p></aside>
 <main id="content"><div id="search-results" aria-live="polite"></div><article>{body}</article><footer>EduClaw · 当前开发版本 · Markdown 与 GitHub Wiki 同源<br><a href="https://github.com/weiyu687/EduClaw/tree/main/docs/wiki">查看文档源文件</a></footer></main><nav class="toc" aria-label="本页目录"><strong>本页内容</strong>{toc_html}</nav></div></body></html>'''
         (site / filename(name)).write_text(page, encoding='utf-8')
