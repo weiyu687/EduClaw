@@ -1,6 +1,6 @@
 # 独立应用运行时与插件 SDK
 
-完整架构、安装、数据隔离、插件接口、HTTP API 与验收边界已统一维护在：
+开发独立应用时，从安装 wheel 开始，再选择插件和数据目录。以下入口使用同一份接口说明。
 
 - [仓库文档：用 EduClaw 构建独立应用](wiki/Application-Runtime.md)
 - [文档网站](https://weiyu687.github.io/EduClaw/Application-Runtime.html)

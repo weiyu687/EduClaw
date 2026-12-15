@@ -27,6 +27,7 @@ python -m core.gui.server
 ## 开发与验证
 
 ```powershell
+npm run format:check --prefix web
 npm test --prefix web
 npm run typecheck --prefix web
 npm run build --prefix web

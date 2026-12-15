@@ -2,7 +2,7 @@
 
 ## 先选择使用方式
 
-本页下面介绍完整 EduClaw 工作台。若你需要为自己的应用复用 Agent 后端，请看[独立应用与插件 SDK](Application-Runtime)：Python 3.11+、独立安装包、独立数据与模型配置，不要求安装工作台前端、MCP 或 Docker。SDK 的离线 demo 只用于检查安装，真实模型需单独配置。
+本页介绍 Windows 工作台和 CLI 的安装流程。若你需要为自己的应用复用 Agent 后端，请看[独立应用与插件 SDK](Application-Runtime.md)：Python 3.11+、独立安装包、独立数据与模型配置，不要求安装工作台前端、MCP 或 Docker。SDK 的离线 demo 只用于检查安装，真实模型需单独配置。
 
 ## 环境准备
 
@@ -71,7 +71,7 @@ python -m core.gui.server
 python -m core.gui.server --port 8765 --data-dir D:\EduClawData
 ```
 
-先新建对话，发送普通问题；再按 [GUI 使用指南](GUI-Guide) 尝试任务和终端。
+先新建对话，发送普通问题；再按 [GUI 使用指南](GUI-Guide.md) 尝试任务和终端。
 
 ## 启动 CLI 与共享数据
 

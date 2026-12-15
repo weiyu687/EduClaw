@@ -1,10 +1,12 @@
 # 技能与工具
 
+需要调整助手的工作方法时选择 Skill。需要读写文件、搜索或执行命令时，先核对工具和权限。
+
 ## Skill 与 Tool 的区别
 
 Skill 是 `SKILL.md` 中的工作方法与领域指导；Tool 是实际执行能力，有参数、输出、权限和运行依赖。技能偏好按会话保存并作用于新任务，工具按目标自动选择。挂载、发现和允许执行是三件不同的事。
 
-[专家模式](Expert-Mode) 将已有技能、任务工具、提示词、专业流程与资料组合为可复用领域配置。工具仍须先完成可信契约/MCP 适配；配置不会安装未知工具或授予权限。
+[专家模式](Expert-Mode.md) 将已有技能、任务工具、提示词、专业流程与资料组合为可复用领域配置。工具仍须先完成可信契约/MCP 适配；配置不会安装未知工具或授予权限。
 
 ![工具库与参数说明](../images/tools.png)
 
@@ -107,4 +109,4 @@ description: 说明适用任务与工作方法
 
 配置是本机可信配置，stdio 会启动指定程序。令牌通过本地环境变量提供。**发现不是执行授权**：第三方工具需注册受信任契约、实现适配器、通过权限和实机测试，不能依靠服务自述或自主模式跳过这些步骤。
 
-开发入口：`core/tool_contracts/builtin.json`、`core/tools/__init__.py`；详见 [工具 SDK](https://github.com/weiyu687/EduClaw/blob/codex/roadmap-development/docs/TOOL_SDK.md)。权限规则见 [架构与安全](Architecture)。
+开发入口：`core/tool_contracts/builtin.json`、`core/tools/__init__.py`；详见 [工具 SDK](https://github.com/weiyu687/EduClaw/blob/codex/roadmap-development/docs/TOOL_SDK.md)。权限规则见 [架构与安全](Architecture.md)。

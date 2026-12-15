@@ -1,5 +1,11 @@
 # 文档界面截图
 
+## 更新与检查
+
+使用隔离的演示数据拍摄。替换截图后检查凭据、裁切和文字清晰度，再运行[文档构建测试](../wiki/Development.md)。
+
+## 截图来源
+
 `experts.png` 来自 `scripts/windows_experts_e2e.py` 的实际 Edge 领域配置验收，使用隔离的项目验收演示配置和资料。
 
 `library.png` 来自 `scripts/windows_memory_library_e2e.py` 的实际 Edge 上传、挂载与检索测试，使用隔离演示文件（星河项目预算 8537 元），不含用户私人资料。截图为视口原图。
