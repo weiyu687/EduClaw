@@ -65,12 +65,12 @@ README 是项目入口，Wiki 的统一源为 `docs/wiki/*.md`。指令页由 `c
 
 ```powershell
 python -m pip install -r docs/requirements.txt
-python scripts/capture_docs_ui.py
+python scripts/windows_general_agent_e2e.py
 python scripts/build_docs.py --site-dir logs/docs-site --wiki-dir logs/wiki-publish
 python scripts/windows_docs_e2e.py
 ```
 
-截图脚本使用当前生产 UI 和隔离演示会话；对话内容明确标记为演示，任务与终端输出实际执行。它只运行无害的示例命令，不使用用户历史、文件或密钥。截图后人工检查可读性、隐私、裁切和界面状态。
+截图脚本使用隔离演示会话和合成作业图片。发布前检查整个画面及附件预览，确认未显示本机绝对路径、账户信息或访问凭据。
 
 文档验收检查所有已发布页面的导航、锚点、搜索、图片加载和窄屏布局。截图更新不是业务功能通过测试的替代品。`scripts/benchmark_retrieval.py` 是 10 条本地检索校准样例，不是独立公开基准；新领域需增加自己的验收集。
 

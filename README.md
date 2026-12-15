@@ -29,8 +29,6 @@ EduClaw 在你的 Windows 电脑上运行。你可以在对话中设计课堂活
 
 打开任务详情，核对读取了哪些文件、写入了什么内容。需要更完整的练习，可以使用仓库里的[长流程示例](examples/long-workflow/README.md)。
 
-![任务步骤与执行结果](docs/images/task-results.png)
-
 ## 安装与启动
 
 推荐 Windows 10/11、Python 3.11、Node.js 和 npm。请先按[环境准备](docs/wiki/Getting-Started.md)安装后端依赖。项目尚未提供完整的 Python 依赖锁定文件，下面的命令只安装终端、文件工具和前端所需的依赖，并构建界面。
