@@ -4,12 +4,9 @@
 Author: Development Team
 Date: 2026-09-27
 """
+
 import asyncio
 import sys
-from pathlib import Path
-
-project_root = Path(__file__).parent.parent
-sys.path.insert(0, str(project_root))
 
 from core.agent.agent_factory import EduClawAgent
 
@@ -53,7 +50,7 @@ async def test_agent_with_memory():
                 "grade": "高一",
                 "subject": "数学",
                 "learning_style": "视觉学习者",
-                "difficulty": "中等难度"
+                "difficulty": "中等难度",
             }
 
             profile_id = await agent.memory_manager.save_user_profile(student_profile)
@@ -67,14 +64,12 @@ async def test_agent_with_memory():
         lesson_topics = [
             ("一次函数", "一次函数是形如 y = kx + b 的函数，其中 k≠0"),
             ("函数图像", "通过坐标系绘制函数的图像可以直观理解函数性质"),
-            ("函数应用", "一次函数可用于模拟实际生活中的线性关系")
+            ("函数应用", "一次函数可用于模拟实际生活中的线性关系"),
         ]
 
         for topic, content in lesson_topics:
             memory_id = await agent.save_knowledge(
-                title=topic,
-                content=content,
-                tags=["mathematics", "high_school"]
+                title=topic, content=content, tags=["mathematics", "high_school"]
             )
             if memory_id:
                 print(f"  ✓ '{topic}' 已保存")
@@ -83,11 +78,7 @@ async def test_agent_with_memory():
         print("\n  场景 C: 模拟学生提问")
         print("  注意: 以下演示假设 Agent 和 MCP Server 已启动")
 
-        sample_questions = [
-            "什么是一次函数？",
-            "怎样画函数的图像？",
-            "一次函数有什么实际应用？"
-        ]
+        sample_questions = ["什么是一次函数？", "怎样画函数的图像？", "一次函数有什么实际应用？"]
 
         for i, question in enumerate(sample_questions, 1):
             print(f"\n    提问 {i}: {question}")
@@ -140,6 +131,7 @@ async def test_agent_with_memory():
     except Exception as e:
         print(f"\n✗ 测试出现异常: {e}")
         import traceback
+
         traceback.print_exc()
         return False
 
@@ -193,6 +185,7 @@ async def test_memory_persistence():
     except Exception as e:
         print(f"✗ 异常: {e}")
         import traceback
+
         traceback.print_exc()
         return False
 

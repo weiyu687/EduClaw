@@ -10,7 +10,9 @@ from core.security.global_gateway import authorize, GlobalToolDenied
 class PermissionCenterTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
-        self.env = patch.dict(os.environ, {'EDUCLAW_PREFERENCE_DB': os.path.join(self.tmp.name, 'prefs.db')})
+        self.env = patch.dict(
+            os.environ, {'EDUCLAW_PREFERENCE_DB': os.path.join(self.tmp.name, 'prefs.db')}
+        )
         self.env.start()
 
     def tearDown(self):
@@ -29,7 +31,7 @@ class PermissionCenterTests(unittest.TestCase):
     def test_reenable(self):
         set_mode('get_weather', 'deny')
         set_mode('get_weather', 'auto')
-        authorize('get_weather', {'city':'北京'})
+        authorize('get_weather', {'city': '北京'})
 
     def test_unknown_denied(self):
         with self.assertRaises(ValueError):

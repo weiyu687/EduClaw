@@ -61,7 +61,9 @@ def test_image_validation_and_idempotency(tmp_path):
     with pytest.raises(PermissionError):
         chat.begin('a', '图片', rid, attachments=[image('changed.png')])
     with pytest.raises(ValueError, match='格式'):
-        chat.begin('a', '图片', attachments=[{'name': 'x.txt', 'mime': 'text/plain', 'data': 'eA=='}])
+        chat.begin(
+            'a', '图片', attachments=[{'name': 'x.txt', 'mime': 'text/plain', 'data': 'eA=='}]
+        )
     with pytest.raises(ValueError, match='内容'):
         chat.begin('a', '图片', attachments=[image(data=b'not-png')])
     with pytest.raises(ValueError, match='最多'):

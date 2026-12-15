@@ -4,6 +4,7 @@
 Author: Gongmin Wei
 Date: 2026-04-07
 """
+
 import json
 from pptx import Presentation
 
@@ -14,21 +15,14 @@ def extract_pptx(pptx_path: str) -> str:
     :param pptx_path: PPTX 文件路径
     :return: 序列化的 JSON 字符串，包含每页幻灯片的文本和表格
     """
-    content = {
-        "total_slides": 0,
-        "slides": []
-    }
+    content = {"total_slides": 0, "slides": []}
 
     try:
         prs = Presentation(pptx_path)
         content["total_slides"] = len(prs.slides)
 
         for i, slide in enumerate(prs.slides, 1):
-            slide_content = {
-                "slide_num": i,
-                "text": [],
-                "tables": []
-            }
+            slide_content = {"slide_num": i, "text": [], "tables": []}
 
             for shape in slide.shapes:
                 # 提取文本内容

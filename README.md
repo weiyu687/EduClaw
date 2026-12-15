@@ -1,10 +1,62 @@
 # EduClaw
 
-**对话、行动、验证，在一个本地工作台完成。**
-
-EduClaw 是一个通用的本地 AI Agent / harness。它把多轮对话、图片理解、公开搜索、会话记忆、领域配置、工具调用、文件与终端操作放在同一条可追踪的工作流里。
+EduClaw 提供一个本地 AI 工作台和一个可独立安装的 Python 运行时。工作台支持多轮对话、资料检索、文件操作和持续终端。每个任务都可以按步骤核对输入、输出和审批记录。
 
 [使用文档](https://weiyu687.github.io/EduClaw/) · [GitHub Wiki](https://github.com/weiyu687/EduClaw/wiki) · [安装指南](https://weiyu687.github.io/EduClaw/Getting-Started.html) · [开发进度](docs/DEVELOPMENT_STATUS.md)
+
+| 目标 | 建议入口 |
+| --- | --- |
+| 在 Windows 上使用 GUI 或 CLI | [安装工作台](docs/wiki/Getting-Started.md) · [界面指南](docs/wiki/GUI-Guide.md) |
+| 给自己的应用接入 Agent | [Python SDK](docs/wiki/Application-Runtime.md) · [笔记应用](examples/standalone-agent/README.md) |
+| 开发工具或贡献代码 | [工具契约](docs/TOOL_SDK.md) · [贡献指南](CONTRIBUTING.md) · [文档索引](docs/README.md) |
+
+## 安装与启动
+
+当前活跃开发分支是 `codex/roadmap-development`，已验证平台为 Windows、Python 3.11、Node.js/npm 和 Microsoft Edge。Python 代码沙箱需要 Docker；本机终端无需 Docker。
+
+项目尚未提供完整锁定的 Python 安装清单或一键安装包。先按[安装指南](https://weiyu687.github.io/EduClaw/Getting-Started.html)准备 Python 环境和工具依赖，再执行：
+
+```powershell
+git clone --branch codex/roadmap-development https://github.com/weiyu687/EduClaw.git
+cd EduClaw
+python -m pip install -r integrations/terminal/requirements.txt
+npm ci --prefix integrations/filesystem
+npm ci --prefix web
+npm run build --prefix web
+```
+
+在仓库根目录的本地 `.env` 配置模型：
+
+```dotenv
+EDUCLAW_MODEL_NAME=your-model
+EDUCLAW_MODEL_API_URL=https://your-provider.example/v1
+EDUCLAW_MODEL_API_KEY=your-local-key
+```
+
+启动后打开终端输出的**本次启动地址**：
+
+```powershell
+python -m core.gui.server
+```
+
+服务仅监听本机，重启后访问凭据会更新。CLI 入口：
+
+```powershell
+python -m core.usr.main
+```
+
+## 在其他应用中复用 Agent 后端
+
+`educlaw-runtime` 是独立的 Python SDK。通过小内核和可选插件组合聊天、记忆、资料、Skills、工具与应用自己的业务能力。每个应用独立配置模型、凭据和数据目录，可直接嵌入应用，也可启动本机 HTTP 服务接入自己的界面，不依赖 EduClaw 工作台运行。
+
+```powershell
+python -m pip wheel . --no-deps --no-build-isolation -w dist
+python -m pip install dist/educlaw_runtime-0.1.0-py3-none-any.whl
+python -m educlaw init D:\apps\my-agent-app --id my-agent-app --plugins chat,memory,knowledge
+python D:\apps\my-agent-app\main.py
+```
+
+默认离线 demo 仅用于检查安装，真实模型需在应用的 `app.toml` 中配置。详见[独立应用架构与接口](docs/APPLICATION_RUNTIME.md)和[可独立运行的笔记应用](examples/standalone-agent)。现有工作台仍保留原入口；旧任务审批、MCP、终端等尚未全部迁移为 SDK 插件。
 
 ![EduClaw 深色工作台：普通对话与侧栏](docs/images/chat.png)
 
@@ -93,41 +145,6 @@ python scripts/setup_retrieval.py
 
 模型约 530 MB，CPU 本地运行，正常检索不联网下载或发送嵌入请求。论文依据、领域扩展方法和实测边界见 [专家模式与检索](https://weiyu687.github.io/EduClaw/Expert-Mode.html)。可扩展的结构不等于已经具备所有专业的专家水平，每个新领域仍需资料与实际验收。
 
-## 安装与启动
-
-当前活跃开发分支是 `codex/roadmap-development`，已验证平台为 Windows、Python 3.11、Node.js/npm 和 Microsoft Edge。Python 代码沙箱需要 Docker；本机终端无需 Docker。
-
-项目尚未提供完整锁定的 Python 安装清单或一键安装包。先按[安装指南](https://weiyu687.github.io/EduClaw/Getting-Started.html)准备 Python 环境和工具依赖，再执行：
-
-```powershell
-git clone --branch codex/roadmap-development https://github.com/weiyu687/EduClaw.git
-cd EduClaw
-python -m pip install -r integrations/terminal/requirements.txt
-npm ci --prefix integrations/filesystem
-npm ci --prefix web
-npm run build --prefix web
-```
-
-在仓库根目录的本地 `.env` 配置模型：
-
-```dotenv
-EDUCLAW_MODEL_NAME=your-model
-EDUCLAW_MODEL_API_URL=https://your-provider.example/v1
-EDUCLAW_MODEL_API_KEY=your-local-key
-```
-
-启动后打开终端输出的**本次启动地址**：
-
-```powershell
-python -m core.gui.server
-```
-
-服务仅监听本机，重启后访问凭据会更新。CLI 入口：
-
-```powershell
-python -m core.usr.main
-```
-
 ## GUI 与 CLI 对照
 
 | 想做的事 | GUI | CLI |
@@ -140,7 +157,7 @@ python -m core.usr.main
 | 调整审批模式 | 权限与文件 | `/autonomy strict`、`balanced`、`autonomous` |
 | 操作持续终端 | 终端面板 | `/term` 查看用法 |
 | 浏览技能与工具 | 技能库、工具库 | `/skills`、`/tool-sync`、`/permissions` |
-| 搜索与安装在线 Skill | 技能库 → 在线 Skill → 搜索网络 → 安装并挂载 | `/skill-search 关键词`、`/skill-install anthropic-技能名` |
+| 搜索与安装在线 Skill | 技能库 → 在线发现 → 搜索网络 → 安装并加入 | `/skill-search 关键词`、`/skill-install anthropic-技能名` |
 | 检查会话记忆 | 会话记忆 | `/memory [检索词]` |
 | 添加与检索资料 | 资料库 | `/library add 路径`、`/library search 问题` |
 | 配置与选择专业领域 | 侧栏“专家配置”；对话/任务输入区逐次选择 | `/expert use ID`、`/expert off`、`/expert import JSON路径` |
@@ -149,19 +166,6 @@ python -m core.usr.main
 
 ## 开发与验证
 
-### 在其他应用中复用 Agent 后端
-
-新增 `educlaw-runtime` Python SDK：通过小内核和可选插件组合聊天、记忆、资料、Skills、工具与应用自己的业务能力。每个应用独立配置模型、凭据和数据目录，可直接嵌入应用，也可启动本机 HTTP 服务接入自己的界面，不依赖 EduClaw 工作台运行。
-
-```powershell
-python -m pip wheel . --no-deps --no-build-isolation -w dist
-python -m pip install dist/educlaw_runtime-0.1.0-py3-none-any.whl
-python -m educlaw init D:\apps\my-agent-app --id my-agent-app --plugins chat,memory,knowledge
-python D:\apps\my-agent-app\main.py
-```
-
-默认离线 demo 仅用于检查安装，真实模型需在应用的 `app.toml` 中配置。详见[独立应用架构与接口](docs/APPLICATION_RUNTIME.md)和[可独立运行的笔记应用](examples/standalone-agent)。现有工作台仍保留原入口；旧任务审批、MCP、终端等尚未全部迁移为 SDK 插件。
-
 界面使用 TypeScript、React、Vite；后端使用 Python、LangGraph、MCP 和 SQLite。工具契约与权限网关共同约束调用，任务账本记录执行认领和结果。Skills 提供方法，不授予权限。
 
 工具库现支持网页正文读取 `web_fetch`、GitHub 公开仓库检索 `github_repository_search` 和 IANA 时区时间查询 `current_time`，并保留新闻、Wikipedia、文件、数据、终端等工具。在线 Skill 从 [Anthropic 官方 Skills 仓库](https://github.com/anthropics/skills)的精选目录检索；安装会记录来源版本，保存到本机数据目录。GUI 和 CLI 都会安装并挂载到当前会话。远程 Skill 是外部工作指引，不能自动扩大工具权限，附带脚本也不会因安装或挂载而运行。
@@ -169,10 +173,7 @@ python D:\apps\my-agent-app\main.py
 ```powershell
 npm test --prefix web
 npm run build --prefix web
-python -m pytest test/test_chat_actions.py test/test_autonomy.py test/test_interactive_terminal.py -q
-python scripts/windows_chat_handoff_e2e.py
-python scripts/windows_autonomy_e2e.py
-python -m scripts.windows_skill_market_e2e
+python -m pytest -q
 python -m scripts.windows_skill_flow_e2e
 ```
 

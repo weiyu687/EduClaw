@@ -3,6 +3,7 @@
 Integrate with EduClawAgent's existing graph and StateManager. This module
 is intentionally separate to avoid replacing an unknown local agent_factory.py.
 """
+
 from dataclasses import dataclass, asdict
 from typing import Optional
 import uuid
@@ -57,11 +58,21 @@ class SafeCheckpointRecovery:
         if not run or run['session_id'] != session_id:
             raise LookupError('Run not found in current session')
         self.store.event(run_id, 'resume_requested', {'session_id': session_id})
+
         def block(reason, *, nodes=(), checkpoint_id=None, calls=()):
-            result = RecoveryDecision(run_id, session_id, 'blocked', reason, False,
-                                      checkpoint_id, tuple(nodes), tuple(calls))
+            result = RecoveryDecision(
+                run_id,
+                session_id,
+                'blocked',
+                reason,
+                False,
+                checkpoint_id,
+                tuple(nodes),
+                tuple(calls),
+            )
             self.store.event(run_id, 'resume_blocked', result.to_dict())
             return result
+
         if run['status'] != 'interrupted':
             return block('Only interrupted runs may be resumed')
         calls = self._open_calls(run_id)
@@ -78,23 +89,41 @@ class SafeCheckpointRecovery:
         cp_id = (snapshot.config.get('configurable') or {}).get('checkpoint_id')
         nodes = tuple(getattr(snapshot, 'next', ()) or ())
         if not cp_id or not nodes:
-            return block('Checkpoint has no pending resumable node', nodes=nodes, checkpoint_id=cp_id)
+            return block(
+                'Checkpoint has no pending resumable node', nodes=nodes, checkpoint_id=cp_id
+            )
         if not set(nodes).issubset(SAFE_NEXT_NODES):
-            return block('Checkpoint contains a tool or unrecognized node', nodes=nodes, checkpoint_id=cp_id)
+            return block(
+                'Checkpoint contains a tool or unrecognized node', nodes=nodes, checkpoint_id=cp_id
+            )
         tasks = getattr(snapshot, 'tasks', ()) or ()
         if any(getattr(task, 'error', None) or getattr(task, 'interrupts', None) for task in tasks):
-            return block('Checkpoint contains failed or interrupted tasks', nodes=nodes, checkpoint_id=cp_id)
+            return block(
+                'Checkpoint contains failed or interrupted tasks', nodes=nodes, checkpoint_id=cp_id
+            )
         values = getattr(snapshot, 'values', {}) or {}
         messages = values.get('messages', []) if isinstance(values, dict) else []
         # Reject pending AI tool calls, even if next node appears to be a model.
         if messages and getattr(messages[-1], 'tool_calls', None):
             return block('Checkpoint has pending AI tool calls', nodes=nodes, checkpoint_id=cp_id)
         token = str(uuid.uuid4())
-        decision = RecoveryDecision(run_id, session_id, 'requires_approval',
-                                    'Only a non-tool model node may resume after explicit approval',
-                                    True, cp_id, nodes, (), token)
+        decision = RecoveryDecision(
+            run_id,
+            session_id,
+            'requires_approval',
+            'Only a non-tool model node may resume after explicit approval',
+            True,
+            cp_id,
+            nodes,
+            (),
+            token,
+        )
         self._pending[token] = decision
-        self.store.event(run_id, 'resume_reviewed', {k: v for k, v in decision.to_dict().items() if k != 'approval_token'})
+        self.store.event(
+            run_id,
+            'resume_reviewed',
+            {k: v for k, v in decision.to_dict().items() if k != 'approval_token'},
+        )
         return decision
 
     async def approve_and_resume(self, token, session_id):
@@ -107,10 +136,18 @@ class SafeCheckpointRecovery:
         fresh = await self.review(run_id, session_id)
         if fresh.approval_token:
             self._pending.pop(fresh.approval_token, None)
-        if not fresh.can_resume or fresh.checkpoint_id != decision.checkpoint_id or fresh.next_nodes != decision.next_nodes:
-            self.store.event(run_id, 'resume_blocked', {'reason': 'Checkpoint or safety review changed'})
+        if (
+            not fresh.can_resume
+            or fresh.checkpoint_id != decision.checkpoint_id
+            or fresh.next_nodes != decision.next_nodes
+        ):
+            self.store.event(
+                run_id, 'resume_blocked', {'reason': 'Checkpoint or safety review changed'}
+            )
             raise RuntimeError('Recovery review changed; resume cancelled')
-        config = {'configurable': {'thread_id': session_id, 'checkpoint_id': decision.checkpoint_id}}
+        config = {
+            'configurable': {'thread_id': session_id, 'checkpoint_id': decision.checkpoint_id}
+        }
         self.store.event(run_id, 'resume_started', {'checkpoint_id': decision.checkpoint_id})
         try:
             result = await self.graph.ainvoke(None, config=config)

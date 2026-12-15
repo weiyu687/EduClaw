@@ -4,13 +4,9 @@
 Author: Development Team
 Date: 2026-09-27
 """
+
 import asyncio
 import sys
-from pathlib import Path
-
-# 添加项目根目录到路径
-project_root = Path(__file__).parent.parent.parent
-sys.path.insert(0, str(project_root))
 
 from core.agent.agent_factory import EduClawAgent
 
@@ -81,25 +77,23 @@ async def test_save_knowledge():
             {
                 "title": "Python 基础语法",
                 "content": "Python 是一种高级编程语言，具有简洁易学的特点。变量定义、数据类型、控制流等基础知识。",
-                "tags": ["python", "programming", "basics"]
+                "tags": ["python", "programming", "basics"],
             },
             {
                 "title": "学生成绩记录",
                 "content": "数学: 95分，英语: 88分，物理: 92分，化学: 85分",
-                "tags": ["student_progress", "grades"]
+                "tags": ["student_progress", "grades"],
             },
             {
                 "title": "学习目标",
                 "content": "本周计划学习：面向对象编程、异常处理、文件操作。预计完成时间：5天。",
-                "tags": ["learning_goal", "schedule"]
-            }
+                "tags": ["learning_goal", "schedule"],
+            },
         ]
 
         for item in test_knowledge:
             memory_id = await agent.save_knowledge(
-                title=item["title"],
-                content=item["content"],
-                tags=item["tags"]
+                title=item["title"], content=item["content"], tags=item["tags"]
             )
             if memory_id:
                 memory_ids.append(memory_id)
@@ -133,29 +127,19 @@ async def test_recall_memories():
         # 先保存一些知识
         print("\n保存测试数据...")
         await agent.save_knowledge(
-            "Python 编程",
-            "学习 Python 的基础语法和常用库",
-            ["python", "programming"]
+            "Python 编程", "学习 Python 的基础语法和常用库", ["python", "programming"]
         )
         await agent.save_knowledge(
-            "数据结构",
-            "列表、字典、集合等数据结构的使用方法",
-            ["data_structure", "algorithm"]
+            "数据结构", "列表、字典、集合等数据结构的使用方法", ["data_structure", "algorithm"]
         )
         await agent.save_knowledge(
-            "JavaScript 入门",
-            "JavaScript 是前端开发的主要语言",
-            ["javascript", "frontend"]
+            "JavaScript 入门", "JavaScript 是前端开发的主要语言", ["javascript", "frontend"]
         )
 
         print("✓ 测试数据已保存\n")
 
         # 测试不同的查询
-        test_queries = [
-            "Python 编程怎么学",
-            "数据结构",
-            "前端开发"
-        ]
+        test_queries = ["Python 编程怎么学", "数据结构", "前端开发"]
 
         for query in test_queries:
             print(f"查询: '{query}'")
@@ -175,6 +159,7 @@ async def test_recall_memories():
     except Exception as e:
         print(f"✗ 异常: {e}")
         import traceback
+
         traceback.print_exc()
         return False
 
@@ -192,8 +177,11 @@ async def test_conversation_memory():
         # 模拟保存对话
         test_conversations = [
             ("什么是面向对象编程?", "面向对象编程是一种编程范式，它使用对象和类来组织代码..."),
-            ("能给我解释一下继承吗?", "继承是面向对象编程的一个核心概念，它允许子类继承父类的属性和方法..."),
-            ("多态是什么?", "多态是指不同的对象可以对同一消息做出不同的响应...")
+            (
+                "能给我解释一下继承吗?",
+                "继承是面向对象编程的一个核心概念，它允许子类继承父类的属性和方法...",
+            ),
+            ("多态是什么?", "多态是指不同的对象可以对同一消息做出不同的响应..."),
         ]
 
         memory_ids = []
@@ -216,6 +204,7 @@ async def test_conversation_memory():
     except Exception as e:
         print(f"✗ 异常: {e}")
         import traceback
+
         traceback.print_exc()
         return False
 
@@ -257,6 +246,7 @@ async def test_session_memories():
     except Exception as e:
         print(f"✗ 异常: {e}")
         import traceback
+
         traceback.print_exc()
         return False
 
@@ -278,7 +268,7 @@ async def test_memory_vector_similarity():
             ("深度学习", "深度学习使用神经网络处理数据，广泛应用于图像识别和自然语言处理"),
             ("神经网络", "神经网络是受生物神经网络启发的计算模型"),
             ("自然语言处理", "NLP 是处理人类语言的技术，包括文本分类、情感分析等"),
-            ("计算机视觉", "CV 是处理图像和视频的技术，应用于目标检测、人脸识别等")
+            ("计算机视觉", "CV 是处理图像和视频的技术，应用于目标检测、人脸识别等"),
         ]
 
         for title, content in topics:
@@ -311,6 +301,7 @@ async def test_memory_vector_similarity():
     except Exception as e:
         print(f"✗ 异常: {e}")
         import traceback
+
         traceback.print_exc()
         return False
 

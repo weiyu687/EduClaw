@@ -5,6 +5,7 @@
 Author: Gongmin Wei
 Date: 2026-04-07
 """
+
 import os
 import docker
 from docker.errors import APIError, NotFound
@@ -19,7 +20,7 @@ class DockerExecutor:
             print(f"Docker 连接失败，请检查 Docker Desktop 是否启动: {e}")  # 替换 logger
             raise
 
-        self.image = "python:3.10-slim" # 替换 .env 读取
+        self.image = "python:3.10-slim"  # 替换 .env 读取
 
     def run_python_code(self, code: str, timeout: int = 10):
         """执行代码片段"""
@@ -31,9 +32,9 @@ class DockerExecutor:
                 command=["python", "-c", code],
                 detach=True,
                 network_disabled=True,  # 禁止联网：安全防护
-                mem_limit="128m",       # 限制内存：防止内存溢出攻击
+                mem_limit="128m",  # 限制内存：防止内存溢出攻击
                 cpu_period=100000,
-                cpu_quota=50000         # 限制 CPU：防止死循环耗尽资源
+                cpu_quota=50000,  # 限制 CPU：防止死循环耗尽资源
             )
 
             return self._wait_and_get_logs(container, timeout)

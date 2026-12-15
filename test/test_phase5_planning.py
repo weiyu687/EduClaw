@@ -14,8 +14,10 @@ class FakeLLM:
 
     async def ainvoke(self, messages):
         self.calls += 1
+
         class Message:
             pass
+
         result = Message()
         result.content = self.output
         return result
@@ -25,8 +27,11 @@ class FakeLLM:
 def mock_langchain_messages(monkeypatch):
     root = types.ModuleType("langchain_core")
     mod = types.ModuleType("langchain_core.messages")
+
     class Message:
-        def __init__(self, content): self.content = content
+        def __init__(self, content):
+            self.content = content
+
     mod.SystemMessage = Message
     mod.HumanMessage = Message
     monkeypatch.setitem(sys.modules, "langchain_core", root)
@@ -40,8 +45,15 @@ def services(tmp_path):
 
 
 def plan(approval=False):
-    return json.dumps({'steps': [{'title': '检索资料', 'requires_approval': False},
-                                 {'title': '写入报告', 'requires_approval': approval}]}, ensure_ascii=False)
+    return json.dumps(
+        {
+            'steps': [
+                {'title': '检索资料', 'requires_approval': False},
+                {'title': '写入报告', 'requires_approval': approval},
+            ]
+        },
+        ensure_ascii=False,
+    )
 
 
 def test_generate_requires_explicit_approval(services):
@@ -92,7 +104,10 @@ def test_approval_guard_preserved(services):
 
 
 def test_schema_rejects_untrusted_shapes():
-    for raw in ['{"steps":[]}', '{"steps":[{"title":"a","requires_approval":"false"}]}',
-                '{"steps":[{"title":"a","requires_approval":false}],"extra":1}']:
+    for raw in [
+        '{"steps":[]}',
+        '{"steps":[{"title":"a","requires_approval":"false"}]}',
+        '{"steps":[{"title":"a","requires_approval":false}],"extra":1}',
+    ]:
         with pytest.raises(ValueError):
             _parse_plan(raw)

@@ -8,6 +8,7 @@ Run from project root:
 Uses real LangGraph + AsyncSqliteSaver + project's StateManager and SafeCheckpointRecovery.
 No MCP, LLM, Docker, external calls or tools. Uses isolated data/phase4_demo/ DBs.
 """
+
 import argparse
 import asyncio
 import json
@@ -69,7 +70,9 @@ async def prepare_demo():
     run_id = store.start_run(session_id, 'PHASE4_DEMO_NO_TOOLS')
     try:
         async with AsyncExitStack() as stack:
-            saver = await stack.enter_async_context(AsyncSqliteSaver.from_conn_string(str(CHECKPOINTS)))
+            saver = await stack.enter_async_context(
+                AsyncSqliteSaver.from_conn_string(str(CHECKPOINTS))
+            )
             await saver.setup()
             graph = make_graph(saver)
             config = {'configurable': {'thread_id': session_id}}
@@ -83,7 +86,9 @@ async def prepare_demo():
                 raise RuntimeError('Checkpoint was not persisted')
         # Simulate next startup's abandoned-run scan, without killing any process.
         store.mark_interrupted()
-        RECORD.write_text(json.dumps({'session_id': session_id, 'run_id': run_id}, indent=2), encoding='utf-8')
+        RECORD.write_text(
+            json.dumps({'session_id': session_id, 'run_id': run_id}, indent=2), encoding='utf-8'
+        )
         print('PREPARED: process exited at a persisted, tool-free model checkpoint')
         print('run_id:', run_id)
         print('session_id:', session_id)
@@ -104,7 +109,15 @@ async def resume_demo(yes: bool):
         graph = make_graph(saver)
         recovery = SafeCheckpointRecovery(store, graph)
         decision = await recovery.review(record['run_id'], record['session_id'])
-        print('REVIEW:', json.dumps({k: v for k, v in decision.to_dict().items() if k != 'approval_token'}, ensure_ascii=False, indent=2, default=str))
+        print(
+            'REVIEW:',
+            json.dumps(
+                {k: v for k, v in decision.to_dict().items() if k != 'approval_token'},
+                ensure_ascii=False,
+                indent=2,
+                default=str,
+            ),
+        )
         if not decision.can_resume:
             raise SystemExit('BLOCKED: review did not authorize recovery')
         if not decision.approval_token:
@@ -139,7 +152,9 @@ def status_demo():
 def main():
     parser = argparse.ArgumentParser(description='Isolated deterministic Phase 4 recovery test')
     parser.add_argument('action', choices=('prepare', 'resume', 'status'))
-    parser.add_argument('--yes', action='store_true', help='Explicitly approve demo recovery without prompt')
+    parser.add_argument(
+        '--yes', action='store_true', help='Explicitly approve demo recovery without prompt'
+    )
     args = parser.parse_args()
     if args.action == 'prepare':
         asyncio.run(prepare_demo())

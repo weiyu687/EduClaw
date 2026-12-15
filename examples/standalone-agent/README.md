@@ -1,5 +1,9 @@
 # 独立笔记应用
 
+## 准备与启动
+
+先按[独立应用指南](../../docs/wiki/Application-Runtime.md)构建 wheel。以下命令在示例目录中运行。
+
 本示例可复制到任何目录，安装 `educlaw-runtime` wheel 后直接运行。它不连接 EduClaw 工作台，不需要平台服务、前端构建或平台数据库。
 
 ```powershell

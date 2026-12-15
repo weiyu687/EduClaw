@@ -2,7 +2,11 @@ import unittest
 from unittest.mock import Mock, patch
 import requests
 
-from core.tools.sandbox.docker_executor import DockerExecutor, ToolExecutionError, ToolExecutionTimeout
+from core.tools.sandbox.docker_executor import (
+    DockerExecutor,
+    ToolExecutionError,
+    ToolExecutionTimeout,
+)
 
 
 class DockerErrorTests(unittest.TestCase):

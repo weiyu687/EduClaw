@@ -4,13 +4,14 @@
 Author: Gongmin Wei
 Date: 2026-04-09
 """
+
 import pandas as pd
 from typing import Union
 
 
 def extract_xlsx(
-        xlsx_path: str,
-        sheet_index: Union[int, str] = 0,  # 允许传入整数或字符串
+    xlsx_path: str,
+    sheet_index: Union[int, str] = 0,  # 允许传入整数或字符串
 ) -> str:
     """
     提取 Excel (.xlsx) 文件内容
@@ -27,7 +28,9 @@ def extract_xlsx(
 
         if isinstance(actual_sheet, int):
             if actual_sheet >= len(xl.sheet_names):
-                return f"错误：索引 {actual_sheet} 越界。该文件只有 {len(xl.sheet_names)} 个工作表。"
+                return (
+                    f"错误：索引 {actual_sheet} 越界。该文件只有 {len(xl.sheet_names)} 个工作表。"
+                )
             display_name = xl.sheet_names[actual_sheet]
         else:
             display_name = actual_sheet

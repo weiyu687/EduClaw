@@ -1,6 +1,7 @@
 import unittest
 from core.security.agent_permission_resume import TaskReadBindings
 
+
 class TaskReadBindingsTests(unittest.TestCase):
     def setUp(self):
         self.now = [100]

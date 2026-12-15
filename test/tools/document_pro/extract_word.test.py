@@ -4,6 +4,7 @@
 Author: Gongmin Wei
 Date: 2026-04-05
 """
+
 import json
 import io
 from docx import Document
@@ -30,17 +31,14 @@ def iter_block_items(parent):
         elif isinstance(child, CT_Tbl):
             yield Table(child, parent)
 
+
 def extract_word(word_path: str) -> str:
     """
     从 Word 文件中提取内容 (文本 + 表格)，支持 doc/docx
     """
     result = {
-        "metadata": {
-            "total_paragraphs": 0,
-            "total_tables": 0,
-            "total_characters": 0
-        },
-        "elements": []
+        "metadata": {"total_paragraphs": 0, "total_tables": 0, "total_characters": 0},
+        "elements": [],
     }
 
     try:

@@ -4,6 +4,7 @@
 Author: Gongmin Wei
 Date: 2026-04-05
 """
+
 import json
 import pdfplumber
 
@@ -14,10 +15,7 @@ def extract_pdf(pdf_path: str) -> str:
     :param pdf_path: PDF 文件路径
     :return: PDF 文件内容
     """
-    content = {
-        "total_pages": 0,
-        "pages": []
-    }
+    content = {"total_pages": 0, "pages": []}
 
     try:
         with pdfplumber.open(pdf_path) as pdf:
@@ -26,7 +24,7 @@ def extract_pdf(pdf_path: str) -> str:
                 page_content = {
                     "page_num": page_num,
                     "text": page.extract_text() or "",
-                    "tables": []
+                    "tables": [],
                 }
 
                 try:

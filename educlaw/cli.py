@@ -1,4 +1,5 @@
 """Scaffold and run independent applications."""
+
 import argparse
 import json
 from pathlib import Path
@@ -39,16 +40,22 @@ directory = "./skills"
 selected = []
 '''
     (directory / "app.toml").write_text(manifest, encoding="utf-8")
-    (directory / ".gitignore").write_text(".app-data/\n.env\n__pycache__/\n.venv/\n", encoding="utf-8")
+    (directory / ".gitignore").write_text(
+        ".app-data/\n.env\n__pycache__/\n.venv/\n", encoding="utf-8"
+    )
     (directory / "skills").mkdir()
-    (directory / "main.py").write_text('''"""Run from any working directory; the manifest owns all paths."""
+    (directory / "main.py").write_text(
+        '''"""Run from any working directory; the manifest owns all paths."""
 from pathlib import Path
 from educlaw.cli import serve
 
 if __name__ == "__main__":
     serve(Path(__file__).with_name("app.toml"))
-''', encoding="utf-8")
-    (directory / "README.md").write_text(f'''# {app_id}
+''',
+        encoding="utf-8",
+    )
+    (directory / "README.md").write_text(
+        f'''# {app_id}
 
 This application embeds educlaw-runtime and runs without the EduClaw workbench.
 
@@ -64,12 +71,15 @@ The app never reads EduClaw's .env. Disable plugins by removing names from app.p
 The data, events and business directories live in .app-data beside this manifest.
 No platform data is imported. For browser clients, start `python -m educlaw serve app.toml
 --origin http://localhost:5173` to allow that exact frontend origin.
-''', encoding="utf-8")
+''',
+        encoding="utf-8",
+    )
     return directory
 
 
 def serve(manifest, *, port=0, origins=()):
     from .http import ApplicationServer
+
     token = secrets.token_urlsafe(32)
     with Application.load(manifest) as app:
         with ApplicationServer(app, token=token, port=port, origins=origins) as server:
@@ -93,7 +103,9 @@ def main():
     run.add_argument("manifest")
     run.add_argument("--port", type=int, default=0)
     run.add_argument("--origin", action="append", default=[])
-    show = commands.add_parser("inspect", help="Validate configuration and list enabled capabilities")
+    show = commands.add_parser(
+        "inspect", help="Validate configuration and list enabled capabilities"
+    )
     show.add_argument("manifest")
     args = parser.parse_args()
     if args.command == "init":

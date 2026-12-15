@@ -10,7 +10,12 @@ import pytest
 
 from core.security.code_approval import fingerprint
 from core.security.multi_step_graph import MultiStepFlow, ExecutionLedger
-from core.security.task_lifecycle import TaskLifecycle, classify_failure, controlled_call, OperationCancelled
+from core.security.task_lifecycle import (
+    TaskLifecycle,
+    classify_failure,
+    controlled_call,
+    OperationCancelled,
+)
 from core.security.tool_results import ToolResultStore
 from core.security.tool_cancellation import run_sync, current_cancel_event
 
@@ -21,14 +26,16 @@ def setup(tmp_path):
     ledger = ExecutionLedger(tmp_path / 'ledger.db')
     results = ToolResultStore(tmp_path / 'results.db')
     lifecycle = TaskLifecycle(flow, ledger, results)
-    step = {'tool':'run_python_code', 'arguments':{'code':'print(6*7)'}}
+    step = {'tool': 'run_python_code', 'arguments': {'code': 'print(6*7)'}}
     task, _ = flow.begin('s', 'compute', [step])
     yield lifecycle, task, step
     flow.close()
 
 
 def claim(lifecycle, task, step):
-    lifecycle.ledger.claim('s', task, 0, arguments_digest=fingerprint(step['tool'], step['arguments']))
+    lifecycle.ledger.claim(
+        's', task, 0, arguments_digest=fingerprint(step['tool'], step['arguments'])
+    )
 
 
 def test_pause_requires_separate_resume_and_approval(setup):
@@ -115,9 +122,12 @@ def test_live_writer_cannot_be_repaired_concurrently(setup):
 
 def test_os_releases_operation_lock_after_real_process_crash(tmp_path):
     from core.security.operation_lease import operation_lease
+
     database = tmp_path / 'lease.db'
-    code = ('import os,sys; from core.security.operation_lease import operation_lease; '
-            'lock=operation_lease(sys.argv[1],"s","t",0); lock.__enter__(); os._exit(41)')
+    code = (
+        'import os,sys; from core.security.operation_lease import operation_lease; '
+        'lock=operation_lease(sys.argv[1],"s","t",0); lock.__enter__(); os._exit(41)'
+    )
     assert subprocess.run([sys.executable, '-c', code, str(database)], timeout=20).returncode == 41
     with operation_lease(database, 's', 't', 0):
         pass
@@ -125,6 +135,7 @@ def test_os_releases_operation_lock_after_real_process_crash(tmp_path):
 
 def test_recovery_reconciles_read_audit(setup, tmp_path):
     from core.security.recovery_audit import RecoveryAudit
+
     lifecycle, task, step = setup
     audit = RecoveryAudit(tmp_path / 'audit.db')
     lifecycle.read_audit = audit
@@ -152,8 +163,10 @@ def test_interrupted_checkpoint_repair_remains_frozen(setup, monkeypatch):
     claim(lifecycle, task, step)
     lifecycle.results.put('s', task, 0, step['tool'], 'completed', '42')
     preview = lifecycle.preview('s', task)
+
     def fail(*args):
         raise OSError('power failure')
+
     monkeypatch.setattr(lifecycle.flow, 'resume', fail)
     with pytest.raises(OSError):
         lifecycle.repair('s', task, preview['digest'])
@@ -181,31 +194,38 @@ def test_failure_categories_and_default_no_replay():
     error = RuntimeError('runtime')
     error.kind, error.uncertain = 'runtime_error', False
     failure = classify_failure(error)
-    assert failure.category == 'tool_failure' and not failure.uncertain and not failure.replay_allowed
+    assert (
+        failure.category == 'tool_failure' and not failure.uncertain and not failure.replay_allowed
+    )
 
 
 def test_controlled_call_timeout_cancels_once_and_never_retries(setup):
     lifecycle, task, _ = setup
     starts, cancelled = [], []
+
     async def tool():
         starts.append(True)
         try:
             await asyncio.sleep(10)
         finally:
             cancelled.append(True)
+
     async def run():
         with pytest.raises(TimeoutError):
             await controlled_call(tool, lifecycle.ledger, 's', task, timeout=0.1)
+
     asyncio.run(run())
     assert len(starts) == len(cancelled) == 1
 
 
 def test_cooperative_thread_receives_mcp_cancellation():
     observed = []
+
     def tool():
         event = current_cancel_event()
         observed.append(event.wait(2))
         return 'cancelled'
+
     async def run():
         worker = asyncio.create_task(run_sync(tool, {}))
         await asyncio.sleep(0.05)
@@ -213,6 +233,7 @@ def test_cooperative_thread_receives_mcp_cancellation():
         with pytest.raises(asyncio.CancelledError):
             await worker
         await asyncio.sleep(0.05)
+
     asyncio.run(run())
     assert observed == [True]
 

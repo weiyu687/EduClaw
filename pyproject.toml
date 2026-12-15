@@ -14,3 +14,22 @@ educlaw = "educlaw.cli:main"
 
 [tool.setuptools.packages.find]
 include = ["educlaw*"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8,<10", "ruff==0.14.10", "markdown-it-py==4.0.0"]
+
+[tool.pytest.ini_options]
+testpaths = ["test"]
+addopts = "--strict-markers --strict-config"
+markers = [
+    "unit: isolated logic without external services",
+    "integration: multiple components using local storage or HTTP",
+]
+
+[tool.ruff]
+extend-exclude = ["test/batch_run_code", "test/tools/sandbox/test_data"]
+target-version = "py311"
+line-length = 100
+
+[tool.ruff.format]
+quote-style = "preserve"

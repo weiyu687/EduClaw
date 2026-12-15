@@ -16,20 +16,31 @@
 | skills、integrations | 工作方法、文件 MCP 与终端依赖 |
 | test、scripts | 回归测试与 Windows 实际验收 |
 
-## 前端与回归
+## 本地验证
+
+独立 SDK 使用 Python 3.11 或更高版本。在仓库根目录安装开发依赖后，可单独测试 SDK、命令选择和文档构建。
 
 ```powershell
-npm ci --prefix web
-npm test --prefix web
-npm run build --prefix web
-python -m pytest test --ignore=test/test_agent_memory_e2e.py --ignore=test/test_memory_system.py -q
+python -m pip install -e ".[dev]"
+python -m pytest -q test/test_cli_recovery.py test/test_flow_view.py test/test_app_runtime.py test/test_docs_build.py
 ```
 
-两个排除的旧记忆文件是手动异步集成脚本，不属于上述回归范围；这不是对记忆系统完整验收的声明。生产验收使用构建后的静态文件与同源 Python API，不依赖开发服务器代理权限。
+完整工作台需先按[安装指南](Getting-Started.md)准备依赖。默认回归包括已有的历史用例，无需手写排除列表。
+
+```powershell
+python -m pytest -q
+npm ci --prefix web
+npm run format:check --prefix web
+npm test --prefix web
+npm run build --prefix web
+python -m scripts.windows_skill_flow_e2e
+```
+
+`-m unit` 和 `-m integration` 可筛选已标记的用例。历史用例仍有一部分未标记，提交前应运行完整回归。旧版记忆脚本已移至 `scripts/manual_memory_system.py` 和 `scripts/manual_agent_memory_e2e.py`，需要单独配置模型和存储，在隔离环境用 `python -m scripts.manual_memory_system` 或 `python -m scripts.manual_agent_memory_e2e` 执行。
 
 ## Windows 端到端测试
 
-独立 SDK 的配置、插件契约与隔离边界见[独立应用与插件 SDK](Application-Runtime)。新增 `test/test_app_runtime.py` 覆盖 25 项用例；完整正式回归当前为 588 项通过。`scripts/runtime_e2e.py` 应由安装 wheel 后的干净环境执行，用本机确定性模型协议夹具验证双应用真实 HTTP、工具链、重启和幂等；不把夹具结果冒充真实 LLM 验收。2026-10-22 的真实提供方检查收到 HTTP 402，需解决服务问题后重新验收。
+独立 SDK 的配置和隔离边界见[独立应用与插件 SDK](Application-Runtime.md)。先将 wheel 安装到单独的虚拟环境，然后验证双应用、业务数据隔离、工具调用和重启。此流程使用本地模型协议夹具，外部模型服务需单独验收。
 
 ```powershell
 python -m pytest test/test_app_runtime.py -q

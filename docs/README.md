@@ -1,4 +1,17 @@
-# 项目文档发布
+# EduClaw 文档索引
+
+| 读者 | 推荐阅读 |
+| --- | --- |
+| 工作台用户 | [安装](wiki/Getting-Started.md) · [界面](wiki/GUI-Guide.md) · [常见问题](wiki/Troubleshooting.md) |
+| 应用开发者 | [独立运行时](wiki/Application-Runtime.md) · [工具契约](TOOL_SDK.md) · [架构与安全](wiki/Architecture.md) |
+| 贡献者 | [贡献指南](../CONTRIBUTING.md) · [测试与开发](wiki/Development.md) · [截图](images/README.md) |
+| 查阅历史 | [路线图](ROADMAP.md) · [GUI 设计评估](GUI_ARCHITECTURE.md) · [验收记录](DEVELOPMENT_STATUS.md) |
+
+## 文档维护
+
+每页使用一个一级标题，说明适用环境、操作和可观察结果。仓库内页面用相对 Markdown 链接，插图放在 `docs/images/`。发布前运行 `python -m pytest -q test/test_docs_build.py`，检查站内导航、截图、搜索和 Wiki 链接。
+
+## 发布目标
 
 - 文档网站：https://weiyu687.github.io/EduClaw/
 - Wiki：https://github.com/weiyu687/EduClaw/wiki
