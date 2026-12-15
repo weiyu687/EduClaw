@@ -24,9 +24,12 @@ def test_file_requires_explicit_root(tmp_path, monkeypatch):
 
 
 def test_symlink_escape_denied(tmp_path, monkeypatch):
-    allowed = tmp_path / 'allowed'; allowed.mkdir()
-    private = tmp_path / 'private'; private.mkdir()
-    secret = private / 'secret.pdf'; secret.write_bytes(b'x')
+    allowed = tmp_path / 'allowed'
+    allowed.mkdir()
+    private = tmp_path / 'private'
+    private.mkdir()
+    secret = private / 'secret.pdf'
+    secret.write_bytes(b'x')
     (allowed / 'link.pdf').symlink_to(secret)
     monkeypatch.setenv('EDUCLAW_READ_ROOTS', str(allowed))
     with pytest.raises(GlobalToolDenied):
@@ -41,12 +44,15 @@ def test_weather_allowed_without_roots(monkeypatch):
 def test_actual_mcp_client_blocks_before_transport(monkeypatch):
     pytest.importorskip("mcp")
     from core.mcp.client import MCPClient
+
     client = MCPClient.__new__(MCPClient)
     calls = []
+
     class Session:
         async def call_tool(self, name, args):
             calls.append(name)
             return SimpleNamespace(isError=False, structuredContent=None)
+
     client.session = Session()
     with pytest.raises(GlobalToolDenied):
         asyncio.run(client.use_tool('run_python_code', {'code': 'print(1)'}))

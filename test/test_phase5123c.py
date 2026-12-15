@@ -11,15 +11,21 @@ from core.security.tool_results import ToolResultStore
 @pytest.fixture
 def services(tmp_path):
     flow = MultiStepFlow(tmp_path / 'flow.db')
-    context = TaskContext(TaskFocus(tmp_path / 'focus.db'), flow,
-                          ReplanStore(tmp_path / 'replans.db'),
-                          ExecutionLedger(tmp_path / 'ledger.db'), ToolResultStore(tmp_path / 'results.db'))
+    context = TaskContext(
+        TaskFocus(tmp_path / 'focus.db'),
+        flow,
+        ReplanStore(tmp_path / 'replans.db'),
+        ExecutionLedger(tmp_path / 'ledger.db'),
+        ToolResultStore(tmp_path / 'results.db'),
+    )
     yield context, flow
     flow.close()
 
 
 def begin(context, flow, goal='计算示例'):
-    task, _ = flow.begin('s', goal, [{'tool': 'run_python_code', 'arguments': {'code': 'print(2+2)'}}])
+    task, _ = flow.begin(
+        's', goal, [{'tool': 'run_python_code', 'arguments': {'code': 'print(2+2)'}}]
+    )
     context.created('s', task)
     return task
 
@@ -68,7 +74,9 @@ def test_query_hides_internal_id_and_continue_only_previews(services):
 def test_replan_freeze_survives_restart(services, status):
     context, flow = services
     task = begin(context, flow)
-    rid = context.replans.create('s', task, 'goal', 0, [{'tool': 'run_python_code', 'arguments': {'code': 'print(5)'}}])
+    rid = context.replans.create(
+        's', task, 'goal', 0, [{'tool': 'run_python_code', 'arguments': {'code': 'print(5)'}}]
+    )
     if status != 'pending':
         context.replans.transition('s', rid, status)
     restarted = TaskContext(context.focus, flow, context.replans, context.ledger, context.results)
@@ -95,7 +103,10 @@ def test_read_after_restart_requires_new_preview(services, tmp_path):
     context.created('s', task)
     response = context.handle('s', '/允许')
     assert response.command is None and response.prepare_read == task
-    assert context.handle('s', '/允许', pending_requests=[{'tool': 'extract_pdf'}]).prepare_read is None
+    assert (
+        context.handle('s', '/允许', pending_requests=[{'tool': 'extract_pdf'}]).prepare_read
+        is None
+    )
 
 
 def test_completed_task_cannot_replay_and_results_survive_restart(services):

@@ -18,7 +18,9 @@ class StateTests(unittest.TestCase):
             manager.finish_run(run, 'failed', error='failed')
             other = StateManager(path)
             self.assertEqual(other.get_run(run)['status'], 'failed')
-            self.assertEqual([e['payload']['status'] for e in other.list_events(run)], ['running', 'failed'])
+            self.assertEqual(
+                [e['payload']['status'] for e in other.list_events(run)], ['running', 'failed']
+            )
 
     def test_interrupted_runs(self):
         with tempfile.TemporaryDirectory() as d:
@@ -39,20 +41,26 @@ class MCPResultTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_is_error_is_raised(self):
         from core.mcp.client import MCPClient, MCPToolResultError
+
         client = MCPClient()
+
         class Result:
             isError = True
             content = [type('Content', (), {'text': 'tool error'})()]
+
         client.session = type('Session', (), {'call_tool': AsyncMock(return_value=Result())})()
         with self.assertRaises(MCPToolResultError):
             await client.use_tool('demo', {})
 
     async def test_success_is_returned(self):
         from core.mcp.client import MCPClient
+
         client = MCPClient()
+
         class Result:
             isError = False
             content = []
+
         result = Result()
         client.session = type('Session', (), {'call_tool': AsyncMock(return_value=result)})()
         self.assertIs(await client.use_tool('demo', {}), result)

@@ -2,13 +2,22 @@ import os
 import tempfile
 import unittest
 from unittest.mock import patch
-from core.security.tool_onboarding import record_discovered, list_tools, acknowledge, parse_natural_language, render
+from core.security.tool_onboarding import (
+    record_discovered,
+    list_tools,
+    acknowledge,
+    parse_natural_language,
+    render,
+)
 from core.security.policy_engine import evaluate
+
 
 class ToolInboxTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
-        self.env = patch.dict(os.environ, {'EDUCLAW_TOOL_REGISTRY_DB': os.path.join(self.tmp.name, 'tools.db')})
+        self.env = patch.dict(
+            os.environ, {'EDUCLAW_TOOL_REGISTRY_DB': os.path.join(self.tmp.name, 'tools.db')}
+        )
         self.env.start()
 
     def tearDown(self):
@@ -43,7 +52,8 @@ class ToolInboxTests(unittest.TestCase):
         self.assertTrue(list_tools()[0]['reviewed'])
 
     def test_unknown_index(self):
-        with self.assertRaises(LookupError): acknowledge(1)
+        with self.assertRaises(LookupError):
+            acknowledge(1)
 
     def test_natural_language(self):
         self.assertEqual(parse_natural_language('查看新接入的工具'), ('list', None))
@@ -52,4 +62,6 @@ class ToolInboxTests(unittest.TestCase):
     def test_question_does_not_execute(self):
         self.assertIsNone(parse_natural_language('如何查看工具？'))
 
-if __name__ == '__main__': unittest.main()
+
+if __name__ == '__main__':
+    unittest.main()

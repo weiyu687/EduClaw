@@ -62,12 +62,18 @@ class MultiApprovalIntegrationStaticTests(unittest.TestCase):
     def test_multi_approval_does_not_mint_grant(self):
         path = Path(__file__).resolve().parents[1] / 'core/usr/main.py'
         tree = ast.parse(path.read_text(encoding='utf-8'))
-        func = next(n for n in ast.walk(tree) if isinstance(n, ast.AsyncFunctionDef) and n.name == 'multi_approve')
+        func = next(
+            n
+            for n in ast.walk(tree)
+            if isinstance(n, ast.AsyncFunctionDef) and n.name == 'multi_approve'
+        )
         calls = [n for n in ast.walk(func) if isinstance(n, ast.Call)]
         self.assertFalse(any(isinstance(c.func, ast.Name) and c.func.id == 'grant' for c in calls))
 
     def test_permission_confirmation_connects_multi(self):
-        source = (Path(__file__).resolve().parents[1] / 'core/usr/main.py').read_text(encoding='utf-8')
+        source = (Path(__file__).resolve().parents[1] / 'core/usr/main.py').read_text(
+            encoding='utf-8'
+        )
         self.assertIn('multi_reads.claim(agent.session_id', source)
         self.assertIn('await multi_approve(link.flow_id, confirmed_read=', source)
         self.assertIn("raise PermissionError('文件读取必须通过 /permission-confirm", source)

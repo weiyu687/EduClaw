@@ -1,6 +1,7 @@
 import unittest
 from core.security.agent_permission_resume import ResumeCoordinator
 
+
 class ResumeCoordinatorTests(unittest.TestCase):
     def setUp(self):
         self.t = [100.0]

@@ -49,10 +49,13 @@ def test_duplicate_after_approval_denied(tmp_path):
 
 def test_guarded_proxy(tmp_path):
     class Client:
-        def __init__(self): self.calls = []
+        def __init__(self):
+            self.calls = []
+
         async def use_tool(self, name, arguments):
             self.calls.append(name)
             return 'ok'
+
     client = Client()
     audit = []
     proxy = GuardedMCPClient(client, ['extract_pdf'], lambda k, p: audit.append(k))
@@ -66,8 +69,11 @@ def test_guarded_proxy(tmp_path):
 def test_registry(tmp_path):
     root = tmp_path / 'skills'
     (root / 'sample').mkdir(parents=True)
-    (root / 'sample' / 'SKILL.md').write_text('---\nname: Demo\nversion: 1\n---\n# instructions', encoding='utf-8')
+    (root / 'sample' / 'SKILL.md').write_text(
+        '---\nname: Demo\nversion: 1\n---\n# instructions', encoding='utf-8'
+    )
     registry = SkillRegistry(root)
     assert registry.list()[0]['name'] == 'Demo'
     assert registry.load('sample') == '# instructions'
-    with pytest.raises(ValueError): registry.load('../secret')
+    with pytest.raises(ValueError):
+        registry.load('../secret')

@@ -4,6 +4,7 @@
 Author: Gongmin Wei
 Date: 2026-4-24
 """
+
 import os
 import dotenv
 from pathlib import Path
@@ -27,16 +28,14 @@ COLLECTION_NAME = os.getenv("COLLECTION_NAME")
 
 EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL")
 model_path = str(BASE_DIR / "models" / EMBEDDING_MODEL)
-embedding_function = SentenceTransformerEmbeddingFunction(
-    model_name=model_path
-)
+embedding_function = SentenceTransformerEmbeddingFunction(model_name=model_path)
 
 # 创建 Chroma 客户端 (https://docs.chroma.org.cn/docs/overview/getting-started)
 client = chromadb.PersistentClient(path=CHROMA_PERSIST_DIR)
 collection = client.get_or_create_collection(
-    name=COLLECTION_NAME,
-    embedding_function=embedding_function
+    name=COLLECTION_NAME, embedding_function=embedding_function
 )
+
 
 def process_doc(doc_path: str) -> str:
     """读取文档进行切片，向量化后存入Chroma向量库"""
@@ -68,7 +67,7 @@ def process_doc(doc_path: str) -> str:
         splitter = RecursiveCharacterTextSplitter(
             chunk_size=CHUNK_SIZE,
             chunk_overlap=CHUNK_OVERLAP,
-            separators=["\n\n", "\n", "。", "！", "？", " "]
+            separators=["\n\n", "\n", "。", "！", "？", " "],
         )
         chunks = splitter.split_documents(docs)
         texts = [chunk.page_content for chunk in chunks]
@@ -77,10 +76,7 @@ def process_doc(doc_path: str) -> str:
 
     # 向量化并存储 (Chroma自动向量化)
     try:
-        collection.add(
-            ids=[f"doc_{i}" for i in range(len(texts))],
-            documents=texts
-        )
+        collection.add(ids=[f"doc_{i}" for i in range(len(texts))], documents=texts)
     except Exception as e:
         return f"Error: 文档存储失败-{e}"
 

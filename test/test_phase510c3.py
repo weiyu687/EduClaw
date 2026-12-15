@@ -12,7 +12,9 @@ from core.security.tool_onboarding import list_tools, acknowledge
 class TestDiscovery(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
-        self.env = patch.dict(os.environ, {"EDUCLAW_TOOL_REGISTRY_DB": os.path.join(self.temp.name, "tools.db")})
+        self.env = patch.dict(
+            os.environ, {"EDUCLAW_TOOL_REGISTRY_DB": os.path.join(self.temp.name, "tools.db")}
+        )
         self.env.start()
 
     def tearDown(self):
@@ -22,9 +24,16 @@ class TestDiscovery(unittest.TestCase):
     def test_discover_and_change_resets_review(self):
         class Client:
             server_script = "demo.mcp"
+
             async def get_tools(self):
-                return [SimpleNamespace(name="tool_a", description=self.desc, inputSchema={"type": "object"})]
+                return [
+                    SimpleNamespace(
+                        name="tool_a", description=self.desc, inputSchema={"type": "object"}
+                    )
+                ]
+
             desc = "first"
+
         client = Client()
         first = asyncio.run(sync_client(client))
         self.assertEqual(first["new_or_changed"], 1)
@@ -41,6 +50,7 @@ class TestDiscovery(unittest.TestCase):
         class Client:
             async def get_tools(self):
                 raise RuntimeError("offline")
+
         with self.assertRaises(RuntimeError):
             asyncio.run(sync_client(Client()))
         self.assertEqual(list_tools(), [])
@@ -48,7 +58,11 @@ class TestDiscovery(unittest.TestCase):
     def test_invalid_metadata_skipped(self):
         class Client:
             async def get_tools(self):
-                return [SimpleNamespace(name="", description="bad", inputSchema={}), SimpleNamespace(name="valid", description="ok", inputSchema={})]
+                return [
+                    SimpleNamespace(name="", description="bad", inputSchema={}),
+                    SimpleNamespace(name="valid", description="ok", inputSchema={}),
+                ]
+
         result = asyncio.run(sync_client(Client()))
         self.assertEqual(result["seen"], 1)
         self.assertEqual(len(result["errors"]), 1)

@@ -35,11 +35,15 @@ class PolicyEngineTests(unittest.TestCase):
             authorize('extract_pdf', {'pdf_path': 'relative.pdf'})
 
     def test_no_grant_consumed_by_classification(self):
-        with patch('core.security.read_grants.allowed', side_effect=AssertionError('unexpected read grant consumption')):
+        with patch(
+            'core.security.read_grants.allowed',
+            side_effect=AssertionError('unexpected read grant consumption'),
+        ):
             evaluate('extract_pdf', {'pdf_path': '/tmp/test.pdf'})
 
     def test_policy_is_immutable_decision(self):
         from dataclasses import FrozenInstanceError
+
         result = evaluate('get_weather', {})
         with self.assertRaises(FrozenInstanceError):
             result.allowed = False

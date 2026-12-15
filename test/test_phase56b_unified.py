@@ -1,4 +1,5 @@
 """Phase 5.6b regression tests. Requires LangGraph and SQLite checkpoint package."""
+
 import tempfile
 import unittest
 from pathlib import Path
@@ -18,7 +19,9 @@ class TestUnifiedInterrupt(unittest.TestCase):
                 request = flow.begin_read('session-A', 'read-token', 'extract_pdf', str(pdf))
                 self.assertEqual(request['tool'], 'extract_pdf')
                 self.assertEqual(request['arguments'], {'pdf_path': str(pdf.resolve())})
-                self.assertEqual(request['digest'], fingerprint('extract_pdf', request['arguments']))
+                self.assertEqual(
+                    request['digest'], fingerprint('extract_pdf', request['arguments'])
+                )
                 with self.assertRaises(LookupError):
                     flow.pending('session-B', 'read-token')
                 flow.finish('session-A', 'read-token', {'status': 'completed'})
