@@ -35,3 +35,7 @@ data/terminal-broker.*
 build/
 dist/
 *.egg-info/
+
+.ruff_cache/
+.coverage
+htmlcov/

@@ -1,4 +1,5 @@
 """Optional authenticated loopback HTTP adapter; no frontend dependency."""
+
 import asyncio
 import hmac
 import json
@@ -14,12 +15,21 @@ class ApplicationServer(ThreadingHTTPServer):
 
     def __init__(self, app, *, token, host="127.0.0.1", port=0, origins=()):
         if host != "127.0.0.1":
-            raise ValueError("This adapter supports loopback only; use a reviewed deployment adapter for remote access.")
+            raise ValueError(
+                "This adapter supports loopback only; use a reviewed deployment adapter for remote access."
+            )
         if not isinstance(token, str) or len(token) < 32 or not token.isascii():
             raise ValueError("HTTP token must be an ASCII secret of at least 32 characters.")
         for origin in origins:
             parsed = urlsplit(origin)
-            if parsed.scheme not in ("http", "https") or not parsed.netloc or parsed.path or parsed.query or parsed.fragment or parsed.username:
+            if (
+                parsed.scheme not in ("http", "https")
+                or not parsed.netloc
+                or parsed.path
+                or parsed.query
+                or parsed.fragment
+                or parsed.username
+            ):
                 raise ValueError("CORS origins must be exact scheme://host[:port] values.")
         self.app, self.token, self.origins = app, token, frozenset(origins)
         super().__init__((host, port), ApplicationHandler)
@@ -68,7 +78,10 @@ class ApplicationHandler(BaseHTTPRequestHandler):
         if origin is not None and origin not in self.server.origins:
             self.reply(403, {"error": "origin_denied"})
             return False
-        if not preflight and not hmac.compare_digest(self.headers.get("Authorization", "").encode("utf-8"), ("Bearer " + self.server.token).encode("ascii")):
+        if not preflight and not hmac.compare_digest(
+            self.headers.get("Authorization", "").encode("utf-8"),
+            ("Bearer " + self.server.token).encode("ascii"),
+        ):
             self.reply(401, {"error": "unauthorized"})
             return False
         return True
@@ -96,7 +109,9 @@ class ApplicationHandler(BaseHTTPRequestHandler):
             if self.command == "GET" and route.path == "/health":
                 self.reply(200, {"ok": True, "app_id": self.server.app.config.app_id})
                 return
-            if self.command != "POST" or not re.fullmatch(r"/v1/operations/[a-z][a-z0-9_-]*\.[a-z][a-z0-9_-]*", route.path):
+            if self.command != "POST" or not re.fullmatch(
+                r"/v1/operations/[a-z][a-z0-9_-]*\.[a-z][a-z0-9_-]*", route.path
+            ):
                 self.reply(404, {"error": "not_found"})
                 return
             if self.headers.get("Transfer-Encoding"):
@@ -110,7 +125,9 @@ class ApplicationHandler(BaseHTTPRequestHandler):
                 return
             arguments = json.loads(self.rfile.read(length))
             operation = route.path.rsplit("/", 1)[-1]
-            future = asyncio.run_coroutine_threadsafe(self.server.app.invoke(operation, arguments), self.server.loop)
+            future = asyncio.run_coroutine_threadsafe(
+                self.server.app.invoke(operation, arguments), self.server.loop
+            )
             result = future.result()
             self.reply(200, {"result": result})
         except LookupError:

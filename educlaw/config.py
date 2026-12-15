@@ -1,4 +1,5 @@
 """Explicit application configuration; no ambient .env or cwd defaults."""
+
 from dataclasses import dataclass, field
 from pathlib import Path
 import re
@@ -48,6 +49,12 @@ class AppConfig:
         allowed = {"id", "data_dir", "plugins", "system_prompt"}
         if set(app) - allowed:
             raise ValueError("Unknown app configuration key.")
-        return cls(app_id=app.pop("id"), data_dir=app.pop("data_dir"),
-                   options=raw.get("plugins", {}), model=raw.get("model", {}),
-                   extensions=raw.get("extensions", {}), base_dir=path.parent, **app)
+        return cls(
+            app_id=app.pop("id"),
+            data_dir=app.pop("data_dir"),
+            options=raw.get("plugins", {}),
+            model=raw.get("model", {}),
+            extensions=raw.get("extensions", {}),
+            base_dir=path.parent,
+            **app,
+        )

@@ -1,4 +1,5 @@
 """Small plugin contract. Python plugins are trusted application code."""
+
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable
@@ -9,11 +10,19 @@ class Tool:
     name: str
     description: str
     handler: Callable
-    parameters: dict = field(default_factory=lambda: {"type": "object", "properties": {}, "additionalProperties": False})
+    parameters: dict = field(
+        default_factory=lambda: {"type": "object", "properties": {}, "additionalProperties": False}
+    )
 
     def specification(self):
-        return {"type": "function", "function": {
-            "name": self.name, "description": self.description, "parameters": self.parameters}}
+        return {
+            "type": "function",
+            "function": {
+                "name": self.name,
+                "description": self.description,
+                "parameters": self.parameters,
+            },
+        }
 
 
 @dataclass(frozen=True)
@@ -26,6 +35,7 @@ class Plugin:
 
 class PluginContext:
     """Resources scoped to one app and plugin; no platform singleton registry."""
+
     def __init__(self, application, name):
         self.application = application
         self.name = name

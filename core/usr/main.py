@@ -1015,19 +1015,13 @@ async def run_interactive_app():
                 console.print(f'[dim]已匹配当前会话任务: {command}[/dim]')
             # Recovery commands must never fall through to natural-language planning.
             if command == '/task-continue':
-                recoverable = [item for item in autonomous_store.recoverable(agent.session_id)
-                               if item['status'] in ('pending', 'planning')]
-                if len(recoverable) == 1:
-                    command = '/task-continue ' + recoverable[0]['id']
-                    console.print(f"[dim]继续当前会话任务: {recoverable[0]['id']}[/dim]")
-                elif not recoverable:
-                    console.print('[yellow]当前会话没有可继续的任务；请使用 /task-list 查看任务状态。[/yellow]')
+                from core.usr.recovery import resolve_continuation
+
+                task_id, message = resolve_continuation(autonomous_store.recoverable(agent.session_id))
+                console.print(message, markup=False)
+                if task_id is None:
                     continue
-                else:
-                    console.print('[yellow]存在多个可继续任务，请使用 /task-continue <任务ID> 指定：[/yellow]')
-                    for item in recoverable:
-                        console.print(f"  {item['id']} | {item['status']}")
-                    continue
+                command = '/task-continue ' + task_id
             if command in ('/task-replan', '/task-status', '/approve', '/deny'):
                 console.print(f'[yellow]缺少任务ID。用法: {command} <任务ID>[/yellow]')
                 continue
