@@ -1,9 +1,4 @@
-"""
-工具参数验证器 - 在工具选择和执行前进行验证
-
-Author: EduClaw Team
-Date: 2026-09-28
-"""
+"""在工具调用前校验参数与约束。"""
 
 from typing import Any, Dict, List, Callable, Optional
 from logging import getLogger

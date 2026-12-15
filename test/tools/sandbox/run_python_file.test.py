@@ -1,9 +1,4 @@
-"""
-测试 tool: run_python_code Python 解释器工具
-
-Author: Gongmin Wei
-Date: 2026-04-07
-"""
+"""检查沙箱中脚本文件的执行结果。"""
 
 import os
 from dotenv import load_dotenv

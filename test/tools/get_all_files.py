@@ -1,9 +1,4 @@
-"""
-测试 tool: get_all_files 获取指定文件夹下的所有文件的绝对路径、
-
-Author: Gongmin Wei
-Date: 2026-04-08
-"""
+"""检查目录枚举返回的绝对路径。"""
 
 import os
 

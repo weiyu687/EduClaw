@@ -1,9 +1,4 @@
-"""
-测试 tool: process_doc 文档-->读取-->切片-->向量化-->存储
-
-Author: Gongmin Wei
-Date: 2026-4-24
-"""
+"""验证文档切分和索引写入。"""
 
 import os
 import dotenv

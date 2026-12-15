@@ -1,9 +1,5 @@
-"""
-初始化大模型
+"""根据模型配置创建聊天客户端。"""
 
-Author: Gongmin Wei
-Date: 2026-04-01
-"""
 import os
 from dotenv import load_dotenv
 from langchain_core.messages import HumanMessage

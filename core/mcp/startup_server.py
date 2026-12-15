@@ -1,9 +1,5 @@
-"""
-MCP Server 启动文件
+"""启动本地 MCP 服务。"""
 
-Author: Gongmin Wei
-Date: 2026-04-03
-"""
 import asyncio
 
 from .server import MCPServer

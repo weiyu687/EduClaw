@@ -1,9 +1,4 @@
-"""
-中央错误处理器 - 处理、记录和上报工具相关错误
-
-Author: EduClaw Team
-Date: 2026-09-28
-"""
+"""归类并记录工具调用失败。"""
 
 from enum import Enum
 from typing import Callable, Optional, Any, Dict

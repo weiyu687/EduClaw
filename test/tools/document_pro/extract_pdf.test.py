@@ -1,9 +1,4 @@
-"""
-测试 tool: extract_pdf 提取 pdf 内容
-
-Author: Gongmin Wei
-Date: 2026-04-05
-"""
+"""检查 PDF 内容提取结果。"""
 
 import json
 import pdfplumber

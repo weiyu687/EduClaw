@@ -1,9 +1,5 @@
-"""
-EduClaw MCP Server 封装
+"""注册并提供本地 MCP 工具。"""
 
-Author: Gongmin Wei
-Date: 2026-03-31
-"""
 import os
 import json
 import dotenv

@@ -1,4 +1,4 @@
-"""Phase 4 acceptance tests for the current SafeCheckpointRecovery contract.
+"""Acceptance tests for the current SafeCheckpointRecovery contract.
 Run: python -m pytest test/test_phase4_acceptance.py -v
 No MCP, LLM, Docker, or real production database is touched.
 """

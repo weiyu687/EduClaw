@@ -1,4 +1,4 @@
-"""Phase 5.12.1: read-only, session-scoped references to completed step outputs.
+"""read-only, session-scoped references to completed step outputs.
 
 Syntax in run_python_code.code only: {{step:1:json:/some/key}}.
 The replacement is a Python *literal*, never executable source from an MCP result.

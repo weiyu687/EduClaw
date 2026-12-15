@@ -1,9 +1,4 @@
-"""
-错误恢复策略 - 自动重试和故障恢复机制
-
-Author: EduClaw Team
-Date: 2026-09-28
-"""
+"""根据异常类型和重试预算选择恢复策略。"""
 
 from typing import Callable, Optional, Any, Dict, List
 from logging import getLogger

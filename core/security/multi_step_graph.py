@@ -1,4 +1,4 @@
-"""Phase 5.6c: durable, sequential, human-approved multi-step graph.
+"""durable, sequential, human-approved multi-step graph.
 
 Graph nodes never perform I/O side effects. Trusted CLI executes each operation
 and sends a recorded outcome back via Command(resume=...).

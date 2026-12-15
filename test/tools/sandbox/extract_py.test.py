@@ -1,9 +1,4 @@
-"""
-测试 tool: extract_py 读取 Python 文件的代码
-
-Author: Gongmin Wei
-Date: 2026-04-08
-"""
+"""检查 Python 源文件读取结果。"""
 
 
 def extract_py(py_path: str) -> str:

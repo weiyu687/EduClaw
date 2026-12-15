@@ -1,4 +1,4 @@
-"""Phase 5.7: bounded, result-conditioned autonomous planning.
+"""bounded, result-conditioned autonomous planning.
 
 The LLM only proposes the NEXT operation. A trusted CLI claims and executes it.
 All requests and outcomes are durably stored; no external tool is called here.

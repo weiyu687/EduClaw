@@ -1,4 +1,4 @@
-"""Phase 5.12.2: fail-closed DAG metadata and dependency gates.
+"""fail-closed DAG metadata and dependency gates.
 
 Current LangGraph executor is sequential. Dependencies are therefore validated
 and persisted, not executed in parallel. No tool calls are performed here.

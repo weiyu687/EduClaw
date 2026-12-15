@@ -1,4 +1,4 @@
-"""Phase 5.10a: human-readable session/task catalog; IDs remain authoritative.
+"""human-readable session/task catalog; IDs remain authoritative.
 
 Never resolves an ambiguous title automatically. No LLM or tool execution here.
 """

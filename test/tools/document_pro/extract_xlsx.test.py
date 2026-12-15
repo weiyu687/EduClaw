@@ -1,9 +1,4 @@
-"""
-测试 tool: extract_xlsx 提取 xlsx 文件内容
-
-Author: Gongmin Wei
-Date: 2026-04-09
-"""
+"""检查 Excel 工作簿提取结果。"""
 
 import pandas as pd
 from typing import Union

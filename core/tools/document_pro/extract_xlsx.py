@@ -1,9 +1,5 @@
-"""
-提取 xlsx 文件内容
+"""读取 Excel 工作簿内容。"""
 
-Author: Gongmin Wei
-Date: 2026-04-09
-"""
 import pandas as pd
 from typing import Union
 

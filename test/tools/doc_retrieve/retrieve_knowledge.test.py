@@ -1,9 +1,4 @@
-"""
-测试 tool: retrieve_knowledge 在向量数据库中进行检索，返回相关内容
-
-Author: Gongmin Wei
-Date: 2026-4-27
-"""
+"""验证文档索引的相关内容召回。"""
 
 import os
 import dotenv

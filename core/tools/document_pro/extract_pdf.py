@@ -1,9 +1,5 @@
-"""
-提取 pdf 内容
+"""提取 PDF 中的文本与表格。"""
 
-Author: Gongmin Wei
-Date: 2026-04-05
-"""
 import json
 import pdfplumber
 

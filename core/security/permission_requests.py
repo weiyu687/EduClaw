@@ -1,4 +1,4 @@
-"""Phase 5.10c.5: session-bound, one-shot, explicit file-access requests.
+"""session-bound, one-shot, explicit file-access requests.
 
 This module NEVER executes MCP calls or approves code. Requests are user-initiated,
 exact-path, short-lived and fail closed on changed tool metadata/policy.

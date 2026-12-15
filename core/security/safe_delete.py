@@ -1,4 +1,4 @@
-"""Phase 5.10a.2: durable soft deletion with preview-bound one-shot confirmation.
+"""durable soft deletion with preview-bound one-shot confirmation.
 
 No physical deletion. Confirmation binds an exact UUID, scope and state fingerprint.
 """

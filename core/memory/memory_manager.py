@@ -1,9 +1,5 @@
-"""
-Memory manager for intelligent memory handling and integration with Agent
+"""管理会话记忆的保存与召回。"""
 
-Author: Development Team
-Date: 2026-09-27
-"""
 from typing import Any, Dict, List, Optional
 from langchain_core.messages import BaseMessage, HumanMessage, AIMessage
 from .base import BaseMemory, MemoryEntry

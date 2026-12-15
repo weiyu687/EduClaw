@@ -1,4 +1,4 @@
-"""Phase 5.3a: one-step, model-only execution with explicit approval.
+"""one-step, model-only execution with explicit approval.
 
 This intentionally does NOT invoke the tool-enabled LangGraph Agent. MCP execution
 and filesystem/network side effects are out of scope until a permission gate exists.

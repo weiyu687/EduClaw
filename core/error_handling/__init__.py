@@ -1,9 +1,4 @@
-"""
-错误处理模块 - 统一管理工具选择和执行过程中的异常
-
-Author: EduClaw Team
-Date: 2026-09-28
-"""
+"""导出工具调用的异常、校验与恢复接口。"""
 
 from .exceptions import (
     ToolError,

@@ -1,9 +1,5 @@
-"""
-修改后的 agent_factory.py - 集成错误处理模块
+"""组装模型、MCP 工具、会话状态与恢复服务。"""
 
-Author: Gongmin Wei (modified with error handling)
-Date: 2026-04-03 (modified 2026-09-28)
-"""
 from pathlib import Path
 from contextlib import AsyncExitStack
 import uuid
@@ -51,7 +47,6 @@ class EduClawAgent:
         self.state_manager.mark_interrupted()
         self.enable_error_handling = enable_error_handling
 
-        # 初始化错误处理器
         self.error_handler = get_error_handler()
         self.tool_adapter = SafeToolAdapter(enable_recovery=enable_error_handling)
 
@@ -65,7 +60,6 @@ class EduClawAgent:
             prompt = "未能成功载入提示词"
             logger.error(f"Agent Factory: 未能成功载入提示词--{str(e)}")
 
-        # 读取 SKILL.md
         skills_dir = project_dir_root / "skills"
         skill_content = []
         for skill_folder in (skills_dir.iterdir() if skills_dir.exists() else []):

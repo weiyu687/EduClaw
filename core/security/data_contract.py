@@ -1,4 +1,4 @@
-"""Phase 5.12.2b: fail-closed dependency contracts for the serial multi runner."""
+"""fail-closed dependency contracts for the serial multi runner."""
 import ast
 import re
 from core.security.dag_dependencies import dependencies

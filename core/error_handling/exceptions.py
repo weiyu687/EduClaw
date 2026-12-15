@@ -1,10 +1,4 @@
-"""
-自定义异常类集合
-
-Author: EduClaw Team
-Date: 2026-09-28
-"""
-
+"""定义工具选择、参数校验与执行异常。"""
 
 class ToolError(Exception):
     """工具相关异常的基类"""

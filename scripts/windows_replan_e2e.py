@@ -1,4 +1,4 @@
-"""Real Windows CLI/MCP/Docker/model acceptance for Phase 5.12.4."""
+"""Exercise task replanning through the Windows CLI, MCP and Docker."""
 from contextlib import closing
 import json
 import os

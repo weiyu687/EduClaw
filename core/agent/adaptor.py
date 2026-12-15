@@ -1,9 +1,5 @@
-"""
-MCP Tool -> LangChain BaseTool
+"""将 MCP 工具描述适配为 LangChain 工具。"""
 
-Author: Gongmin Wei
-Date: 2026-04-02
-"""
 from langchain_core.tools import BaseTool, StructuredTool
 from pydantic import BaseModel, create_model
 from mcp import types

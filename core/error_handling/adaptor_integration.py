@@ -1,9 +1,4 @@
-"""
-适配器集成 - 将错误处理集成到现有的 adaptor.py 和 agent_factory.py
-
-Author: EduClaw Team
-Date: 2026-09-28
-"""
+"""为工具适配器接入参数校验和错误处理。"""
 
 from typing import Callable, Optional, Any, Dict
 from logging import getLogger
@@ -268,7 +263,6 @@ class SafeToolAdapter:
 
         for attempt in range(max_attempts):
             try:
-                # 调用 MCP 工具
                 result = await mcp_client.use_tool(tool_name, kwargs)
 
                 if result is None:
