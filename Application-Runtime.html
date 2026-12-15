@@ -91,7 +91,7 @@ python -m pip install C:\path\educlaw_runtime-0.1.0-py3-none-any.whl
 python -m educlaw init D:\apps\research-helper --id research-helper --plugins chat,memory,knowledge,skills
 python D:\apps\research-helper\main.py
 </code></pre>
-<p><code>init</code> 生成 <code>app.toml</code>、独立入口、Skills 目录及说明。默认模型是明确标注的离线回声，仅用于检查安装；连接真实模型后才有 LLM 能力。<a href="https://github.com/weiyu687/EduClaw/tree/codex/roadmap-development/examples/standalone-agent">独立笔记应用源码</a>展示业务 API 与只读 agent 工具的组合。</p>
+<p><code>init</code> 生成 <code>app.toml</code>、独立入口、Skills 目录及说明。默认模型是明确标注的离线回声，仅用于检查安装；连接真实模型后才有 LLM 能力。<a href="https://github.com/weiyu687/EduClaw/tree/main/examples/standalone-agent">独立笔记应用源码</a>展示业务 API 与只读 agent 工具的组合。</p>
 <h2 id="section-4">配置与隔离</h2>
 <pre><code class="language-toml">[app]
 id = &quot;research-helper&quot;
@@ -256,5 +256,5 @@ plugin = Plugin(&quot;mybusiness&quot;, setup, api_version=1)
 <p>接下来迁移旧能力时遵循同一验收标准：先显式注入应用上下文，再移除模块级全局状态，最后以两个应用并行测试证明隔离。工作台最终可以成为使用同一 SDK 的默认应用；这一步不能用直接更换平台数据目录代替。</p>
 <h2 id="section-9">历史验收记录（2026-10-22）</h2>
 <p>正式 Python 回归 588 项通过，其中新增 SDK 测试 25 项；两个已有手动异步记忆脚本按项目原约定排除。独立 venv 中安装 wheel 后，两个应用进程经真实本机 HTTP 与确定性模型协议夹具完成并行工具调用、业务数据与会话隔离、事件记录、重启及请求幂等验证。安装包只包含 <code>educlaw</code> 命名空间和分发元数据，无平台数据库、密钥或缓存。</p>
-<p>这项验收证明后端协议、工具链和隔离行为；模型夹具不等于真实 LLM。当时的真实模型提供方检查返回 HTTP 402，真实模型验收未通过，需解决提供方计费或访问问题后重试。完整开发记录见<a href="https://github.com/weiyu687/EduClaw/blob/codex/roadmap-development/docs/DEVELOPMENT_STATUS.md">源码中的阶段记录</a>。</p>
-</article><footer>EduClaw · 当前开发版本 · Markdown 与 GitHub Wiki 同源<br><a href="https://github.com/weiyu687/EduClaw/tree/codex/roadmap-development/docs/wiki">查看文档源文件</a></footer></main><nav class="toc" aria-label="本页目录"><strong>本页内容</strong><a href="#section-1">设计决策</a><a href="#section-2">已实现的范围</a><a href="#section-3">安装与创建</a><a href="#section-4">配置与隔离</a><a href="#section-5">Python SDK</a><a href="#section-6">编写插件</a><a href="#section-7">HTTP 与界面接入</a><a href="#section-8">验证与迁移路线</a><a href="#section-9">历史验收记录（2026-10-22）</a></nav></div></body></html>
+<p>这项验收证明后端协议、工具链和隔离行为；模型夹具不等于真实 LLM。当时的真实模型提供方检查返回 HTTP 402，真实模型验收未通过，需解决提供方计费或访问问题后重试。完整开发记录见<a href="https://github.com/weiyu687/EduClaw/blob/main/docs/DEVELOPMENT_STATUS.md">源码中的阶段记录</a>。</p>
+</article><footer>EduClaw · 当前开发版本 · Markdown 与 GitHub Wiki 同源<br><a href="https://github.com/weiyu687/EduClaw/tree/main/docs/wiki">查看文档源文件</a></footer></main><nav class="toc" aria-label="本页目录"><strong>本页内容</strong><a href="#section-1">设计决策</a><a href="#section-2">已实现的范围</a><a href="#section-3">安装与创建</a><a href="#section-4">配置与隔离</a><a href="#section-5">Python SDK</a><a href="#section-6">编写插件</a><a href="#section-7">HTTP 与界面接入</a><a href="#section-8">验证与迁移路线</a><a href="#section-9">历史验收记录（2026-10-22）</a></nav></div></body></html>
