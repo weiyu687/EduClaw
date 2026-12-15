@@ -1,10 +1,7 @@
-"""
-设置启动卡片
+"""展示命令行启动环境。"""
 
-Author: Gongmin Wei
-Date: 2026-03-31
-"""
 import os
+from pathlib import Path
 import sys
 import platform
 from rich.console import Console
@@ -14,8 +11,7 @@ from rich.table import Table
 
 ui_console = Console(stderr=True)
 
-# EduClaw
-BANNER = """
+BANNER = r"""
 [bold white] ______  _____   _    _ [/bold white][bold blue]  _____  _           _ _          __[/bold blue]
 [bold white]|  ____||  __ \ | |  | |[/bold white][bold blue] / ____|| |         / \ \        / /[/bold blue]
 [bold white]| |__   | |  | || |  | |[/bold white][bold blue]| |     | |        / _ \ \  /\  / / [/bold blue]
@@ -26,6 +22,7 @@ BANNER = """
 [dim white]:: EduClaw Framework :: (v0.1.0)[/dim white]
 """
 
+
 def print_startup_info():
     """打印启动卡片"""
     ui_console.print(BANNER)
@@ -34,16 +31,17 @@ def print_startup_info():
     table.add_column("Key", style="dim white", width=15)
     table.add_column("Value", style="white")
 
-    table.add_row("OS Platform", f"{platform.system()} {platform.release()}")
-    table.add_row("Python Ver", sys.version.split()[0])
-    table.add_row("Working Dir", os.getcwd())
-    table.add_row("Log File", "logs\educlaw.log")
-    table.add_row("MCP Status", "[bold green]READY[/bold green]")
+    table.add_row("操作系统", f"{platform.system()} {platform.release()}")
+    table.add_row("Python 版本", sys.version.split()[0])
+    table.add_row("工作目录", os.getcwd())
+    table.add_row("日志文件", str(Path(__file__).resolve().parents[2] / "logs" / "educlaw.log"))
 
-    ui_console.print(Panel(
-        table,
-        title="[bold white]System Context[/bold white]",
-        border_style="blue",
-        expand=False,
-        padding=(1, 2)
-    ))
+    ui_console.print(
+        Panel(
+            table,
+            title="[bold white]运行环境[/bold white]",
+            border_style="blue",
+            expand=False,
+            padding=(1, 2),
+        )
+    )

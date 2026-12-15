@@ -1,3 +1,4 @@
+import { matchesCommand, searchCommand } from './commands';
 import { Knowledge } from './Knowledge';
 import { Experts } from './Experts';
 import { Terminal } from './Terminal';
@@ -13,6 +14,7 @@ import type { Action } from './api';
 
 interface Command {
   command: string;
+  aliases?: string[];
   title: string;
   description: string;
   action: string;
@@ -457,6 +459,11 @@ export function Workspace({
       return;
     }
     if (
+      c.action === 'projects' ||
+      c.action === 'experts' ||
+      c.action === 'library' ||
+      c.action === 'permissions' ||
+      c.action === 'memory' ||
       c.action === 'skills' ||
       c.action === 'tools' ||
       c.action === 'help' ||
@@ -481,7 +488,7 @@ export function Workspace({
   async function submit() {
     followReply.current = true;
     if (text.trim().startsWith('/')) {
-      const c = catalog?.commands.find((c) => c.command === text.trim());
+      const c = catalog?.commands.find((c) => matchesCommand(c, text));
       if (c) await command(c);
       else setError('未知指令，请从下方指令列表选择。');
       return;
@@ -545,9 +552,7 @@ export function Workspace({
     });
   }
   const filtered = (catalog?.commands ?? []).filter((c) =>
-    (c.command + c.title + c.description)
-      .toLowerCase()
-      .includes((text.startsWith('/') ? text : search).toLowerCase()),
+    searchCommand(c, text.trimStart().startsWith('/') ? text : search),
   );
   const matches = (value: string) => value.toLowerCase().includes(catalogSearch.toLowerCase());
   const pending = turns.some((t) => t.status === 'generating');
@@ -1290,6 +1295,7 @@ export function Workspace({
                   <code>{c.command}</code>
                   <span>
                     <strong>{c.title}</strong>
+                    <small>{c.aliases?.join(' · ')}</small>
                     <small>{c.description}</small>
                   </span>
                   <em>{c.action === 'cli' ? 'CLI' : '工作台'}</em>
@@ -1300,14 +1306,16 @@ export function Workspace({
           </div>
         )}
       </PanelDialog>
-      {text.startsWith('/') && panel === 'none' && (
+      {text.trimStart().startsWith('/') && panel === 'none' && (
         <div className="command-panel inline-commands">
           <h3>选择指令</h3>
           <div className="command-list">
             {filtered.map((c) => (
               <button className="command-item" key={c.command} onClick={() => void command(c)}>
                 <code>{c.command}</code>
-                <span>{c.title}</span>
+                <span>
+                  {c.title} {c.aliases?.join(' · ')}
+                </span>
               </button>
             ))}
           </div>

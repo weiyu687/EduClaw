@@ -1,9 +1,5 @@
-"""
-项目入口
+"""协调交互式命令、会话切换与任务审批。"""
 
-Author: Gongmin Wei
-Date: 2026-04-01
-"""
 import asyncio
 import json
 from rich.console import Console
@@ -33,7 +29,8 @@ from core.security.step_references import resolve_code
 from core.security.dag_dependencies import DagStore, dependencies
 from core.security.data_contract import prepare_plan, validate_resolved_code
 from core.security.cli_focus import TaskFocus
-from core.security.task_context import TaskContext, COMMANDS as CONTEXT_COMMANDS
+from core.security.task_context import TaskContext
+from core.commands import ALIASES, normalize_command
 from core.security.manual_replan import ReplanStore
 from core.security.replan_service import ReplanService
 from core.security.task_lifecycle import TaskLifecycle, controlled_call
@@ -49,10 +46,6 @@ from core.tasks.execution import StepExecutor
 from core.tasks.agent_executor import AgentStepExecutor
 from core.skills import registry_for
 from core.skills.marketplace import SkillMarketplace
-
-KNOWN_COMMANDS = frozenset(['/help', '/?', '/task-continue', '/task-replan', '/task-status', '/approve', '/deny', '/task-list', '/multi', '/multi-status', '/multi-approve', '/multi-deny', '/flow-code', '/flow-status', '/flow-approve', '/flow-deny', '/auto', '/auto-status', '/code-propose', '/code-approve', '/code-deny', '/code-status', '/permissions', '/permit', '/deny-read', '/allow-read', '/revoke-read', '/skills', '/agent-step-run', '/agent-step-approve', '/agent-step-result', '/step-run', '/step-approve', '/step-result', '/plan-new', '/plans', '/plan', '/plan-approve', '/plan-reject', '/task-new', '/tasks', '/task', '/step', '/task-events', '/task-cancel', '/new', '/use', '/sessions', '/runs', '/events', '/status', '/interrupted', '/resume', '/approve-resume', '/rename-session', '/rename-task', '/task-catalog', '/delete-session', '/delete-task', '/delete-confirm', '/delete-cancel', '/permission-set', '/tool-inbox', '/tool-review', '/tool-sync', '/tool-info', '/permission-info', '/permission-reset', '/permission-requests', '/permission-request', '/permission-confirm', '/permission-cancel', '/agent-pending', '/agent-cancel', '/recovery-status', '/recovery-check', '/multi-result', '/multi-results', '/goal-status', '/goal-spec', '/multi-dag', '/multi-replan', '/multi-replan-status', '/multi-replan-approve', '/multi-replan-deny', '/任务', '/当前', '/结果', '/允许', '/继续', '/拒绝'])
-
-KNOWN_COMMANDS = KNOWN_COMMANDS | CONTEXT_COMMANDS | {'/multi-pause', '/multi-recover', '/multi-cancel', '/multi-diagnose', '/tool-contracts', '/projects', '/project-new', '/project-use', '/project-off', '/project-show', '/project-instructions', '/skill-search', '/skill-install', '/流程'}
 
 logging.getLogger("httpx").setLevel(logging.WARNING)
 logger = get_logger("USER")
@@ -73,7 +66,6 @@ def render_sessions_from_rows(rows, limit=10):
 async def run_interactive_app():
     print_startup_info()
 
-    # Create Agent -> Init MCP Client -> Start MCP Server
     import os
     agent = EduClawAgent(state_db_path=str(db_path().with_name("educlaw_state.sqlite3")),
                          enable_memory=os.environ.get("EDUCLAW_DISABLE_MEMORY") != "1",
@@ -126,9 +118,8 @@ async def run_interactive_app():
         project_snapshot = None
         auto_mode = True
         console.print(f"[cyan]当前会话: {agent.session_id}[/cyan]")
-        console.print('[green]自然语言任务已就绪。输入 /help 查看命令；输入 exit 退出。[/green]')
+        console.print('[green]自然语言任务已就绪。输入 /帮助 或 /help 查看命令；输入 exit 退出。[/green]')
 
-        console.print("\n[bold green]EduClaw 已就绪，请输入您的指令 (输入 'exit' 退出):[/bold green]")
 
         async def autonomous_plan(task_id):
             state = autonomous_store.get(agent.session_id, task_id)
@@ -267,6 +258,7 @@ async def run_interactive_app():
         try:
             from core.security.tool_discovery import sync_client
             discovery = await sync_client(agent.mcp_client)
+            console.print(f"MCP 工具同步完成，共发现 {discovery['seen']} 个工具。", markup=False)
             if discovery['new_or_changed']:
                 console.print(f"[cyan]发现 {discovery['new_or_changed']} 个新工具或变更；使用 /tool-inbox 或说‘查看新接入的工具’了解详情。[/cyan]")
         except Exception as exc:
@@ -451,7 +443,7 @@ async def run_interactive_app():
                                                 assessment = semantic_review(spec, _json.loads(review_text), assessment)
                                             except Exception as review_exc:
                                                 console.print(f'[yellow]语义核验不可用，保留待人工核验：{review_exc}[/yellow]')
-                                        # Phase 5.11.4-5.11.5: at most one answer-only revision.
+                                        # at most one answer-only revision.
                                         # Never re-run MCP tools, change permission grants, or replay checkpoints.
                                         if can_revise(spec, assessment):
                                             try:
@@ -504,16 +496,19 @@ async def run_interactive_app():
 
         conversation_mode = False
         while True:
-            user_input = await asyncio.to_thread(input, "You: ")
+            user_input = await asyncio.to_thread(input, "你： ")
 
-            if user_input.lower() in ["exit", "quit", "退出"]:
+            if user_input.strip().lower() in ["exit", "quit", "退出"]:
                 logger.info("Main: 用户请求关闭程序")
                 break
 
             if not user_input.strip():
                 continue
 
-            command = user_input.strip()
+            command = normalize_command(user_input.strip())
+            if command.startswith('/') and command.split()[0] not in ALIASES:
+                console.print("未知指令，请输入 /帮助 或 /help 查看支持的命令。")
+                continue
             if command=='/expert' or command.startswith('/expert '):
                 from core.state.experts import cli as expert_cli
                 try:console.print(await asyncio.to_thread(expert_cli,Path(agent.state_manager.path).parent,agent.session_id,command),markup=False)
@@ -529,6 +524,8 @@ async def run_interactive_app():
                 try:
                     dashboard=DashboardService(Path(agent.state_manager.path).parent)
                     parts=command.split()
+                    if len(parts)>2:
+                        raise ValueError('用法：/审批模式 严格|平衡|自主')
                     if len(parts)>1:
                         confirmation=''
                         if parts[1]=='autonomous':
@@ -612,11 +609,11 @@ async def run_interactive_app():
                 except Exception as exc:console.print('MCP 连接失败：'+type(exc).__name__,markup=False)
                 continue
 
-            if command in ('/chat','/聊天'):
+            if command == '/chat':
                 conversation_mode=True
                 console.print('已切换普通对话，可直接查询公开资料；复杂执行会建议创建任务。输入 /任务模式 返回任务工作流。')
                 continue
-            if command in ('/task-mode','/任务模式'):
+            if command == '/task-mode':
                 conversation_mode=False
                 console.print('已切换任务模式，按权限自动执行低风险步骤，重要操作需确认。')
                 continue
@@ -624,11 +621,11 @@ async def run_interactive_app():
                 response=await agent.answer_only(command)
                 console.print(response,markup=False)
                 continue
-            if command.startswith(('/chat ', '/聊天 ')):
+            if command.startswith('/chat '):
                 response=await agent.answer_only(command.split(maxsplit=1)[1])
                 console.print(response,markup=False)
                 continue
-            if command in ('/history','/对话记录'):
+            if command == '/history':
                 from core.state.conversation import Conversation
                 for turn in Conversation(agent.state_manager.path).history(agent.session_id):
                     console.print('你：'+turn['text'],markup=False)
@@ -648,7 +645,7 @@ async def run_interactive_app():
                 if not context_response.command:
                     continue
                 command = context_response.command
-            # Phase 5.10c.3: slash commands and natural language share the same
+            # slash commands and natural language share the same
             # tool discovery service. Metadata review is never execution approval.
             from core.security.tool_onboarding import (
                 parse_natural_language as parse_tool_intent,
@@ -701,7 +698,7 @@ async def run_interactive_app():
             if command in ('/tool-review', '/tool-info'):
                 console.print(f'[yellow]用法：{command} <工具编号>[/yellow]')
                 continue
-            # Phase 5.10c.9: compare audit with authoritative LangGraph + ledger.
+            # compare audit with authoritative LangGraph + ledger.
             # Read-only diagnosis. A matching checkpoint NEVER authorizes replay.
             if command in ('/recovery-check', '检查恢复一致性', '检查任务恢复安全性'):
                 for item in inspect_session(recovery_audit, agent.session_id, multi_flow,
@@ -712,7 +709,7 @@ async def run_interactive_app():
                     console.print('当前会话没有可核验的审计记录。')
                 console.print('[dim]一致性核验只读；不会授予权限、恢复检查点或重新执行工具。[/dim]')
                 continue
-            # Phase 5.10c.8: durable, read-only audit; never executes a checkpoint.
+            # durable, read-only audit; never executes a checkpoint.
             if command in ('/recovery-status', '查看恢复状态', '查看待恢复任务'):
                 records = recovery_audit.reconcile(agent.session_id)
                 if not records:
@@ -721,7 +718,7 @@ async def run_interactive_app():
                     console.print(f"{item['kind']} | {item['task_id']} | step={item['step_index']+1} | {item['state']} | {item['tool']} | {item['path']}")
                 console.print('[dim]审计状态不等于执行许可；重启后不会自动授权或重放工具。[/dim]')
                 continue
-            # Phase 5.10c.6: inspect/cancel Agent-initiated paused read.
+            # inspect/cancel Agent-initiated paused read.
             if command in ('/agent-pending', '查看等待授权的任务', '查看待续接任务'):
                 task_paused = task_reads.peek(agent.session_id)
                 paused = agent_resume.peek(agent.session_id)
@@ -749,7 +746,7 @@ async def run_interactive_app():
                 _pr.cancel(agent.session_id)
                 console.print('已取消待续接任务及待确认申请；未执行工具。')
                 continue
-            # Phase 5.10c.5: user-controlled file permission request lifecycle.
+            # user-controlled file permission request lifecycle.
             # Slash and NL enter the same service; approval never runs a tool.
             from core.security import permission_requests as pr
             request_intent = pr.parse_intent(command) if not command.startswith('/') else None
@@ -859,7 +856,7 @@ async def run_interactive_app():
             if command in ('/permission-request', '/permission-confirm'):
                 console.print('[yellow]用法：/permission-request <工具> <once|session> <绝对路径>；/permission-confirm <令牌>[/yellow]')
                 continue
-            # Phase 5.10c.4: dynamic tool permissions. Both entry paths use
+            # dynamic tool permissions. Both entry paths use
             # the same trusted service; no LLM may issue permissions.
             from core.security import dynamic_permissions as dp
             dp_action = dp.parse_intent(command) if not command.startswith('/') else None
@@ -867,8 +864,6 @@ async def run_interactive_app():
                 try:
                     if dp_action:
                         action, identifier, mode = dp_action
-                    elif command == '/permission-requests':
-                        action, identifier, mode = 'requests', None, None
                     else:
                         action, identifier, mode = ('info' if command.startswith('/permission-info ') else 'reset'), command.split(maxsplit=1)[1], None
                     if action == 'list':
@@ -889,7 +884,7 @@ async def run_interactive_app():
             if command in ('/permission-info', '/permission-reset'):
                 console.print(f'[yellow]用法：{command} <工具名称或编号>[/yellow]')
                 continue
-            # Phase 5.10c.1: trusted natural-language permission actions.
+            # trusted natural-language permission actions.
             # Parse before generic LLM routing; never let LLM issue grants.
             from core.security.permission_center import parse_natural_language, set_mode, render as render_permission_center
             if not command.startswith('/'):
@@ -931,7 +926,7 @@ async def run_interactive_app():
                     except (ValueError, LookupError) as exc:
                         console.print(f'[yellow]{exc}[/yellow]')
                 continue
-            # Phase 5.10a.1c: unified semantic router. All non-slash messages
+            # unified semantic router. All non-slash messages
             # are eligible; no vocabulary gate can silently bypass local actions.
             # Read-only deterministic routing remains a latency optimization.
             if not command.startswith('/'):
@@ -971,7 +966,7 @@ async def run_interactive_app():
                     # general chat agent, which lacks local capability context.
                     console.print('[yellow]删除请求需要单个明确目标和二次确认。请使用 /delete-session 或 /delete-task 查看预览。[/yellow]')
                     continue
-            # Phase 5.10a.1: read-only local system operations take priority over
+            # read-only local system operations take priority over
             # generic Agent chat. Never let the LLM fabricate slash commands.
             local_action = deterministic_route(command)
             if local_action is None and not command.startswith('/'):
@@ -1002,7 +997,7 @@ async def run_interactive_app():
                 continue
             help_text = help_response(command)
             if help_text is not None:
-                console.print(help_text)
+                console.print(help_text, markup=False)
                 continue
             # Standalone natural-language controls are resolved only from
             # durable tasks in the current session. Never infer an approval ID.
@@ -1030,11 +1025,7 @@ async def run_interactive_app():
                     and len(command.split()) != 2:
                 console.print('[yellow]命令格式错误：请提供一个任务ID。[/yellow]')
                 continue
-            # Unrecognized slash commands must never become new Agent goals.
-            if command.startswith('/') and command.split()[0] not in KNOWN_COMMANDS:
-                console.print('[yellow]未知命令，请输入 /help 查看支持的命令。[/yellow]')
-                continue
-            # Phase 5.10a.2: never delete from model output directly.
+            # never delete from model output directly.
             if command == '/delete-cancel':
                 safe_delete.cancel()
                 console.print('已取消删除预览；未修改任何数据。')
@@ -1150,7 +1141,7 @@ async def run_interactive_app():
                     console.print('[yellow]已拒绝，任务停止[/yellow]')
                 except Exception as exc: console.print(f'[yellow]拒绝失败: {exc}[/yellow]')
                 continue
-            # Phase 5.6c: multi-step graph. Only the CLI executes side effects.
+            # multi-step graph. Only the CLI executes side effects.
             if command.startswith('/multi '):
                 if multi_flow is None:
                     console.print('[yellow]多步骤图不可用，请安装 checkpoint-sqlite[/yellow]')
@@ -1442,9 +1433,9 @@ async def run_interactive_app():
                 continue
             if command.startswith('/code-propose '):
                 try:
-                    code = user_input.strip()[len('/code-propose '):]
+                    code = command.split(maxsplit=1)[1]
                     request = propose_code(agent.session_id, code)
-                    console.print(f"[yellow]高风险工具审批申请\n工具: run_python_code\n代码:\n{request['code']}\nSHA-256: {request['sha256']}\n批准: /code-approve {request['id']}\n拒绝: /code-deny {request['id']}[/yellow]")
+                    console.print(f"高风险工具审批申请\n工具: run_python_code\n代码:\n{request['code']}\nSHA-256: {request['sha256']}\n批准: /code-approve {request['id']}\n拒绝: /code-deny {request['id']}", markup=False)
                 except ValueError as exc:
                     console.print(f'[yellow]申请失败: {exc}[/yellow]')
                 continue
@@ -1876,7 +1867,11 @@ async def run_interactive_app():
                 for item in agent.list_events(command.split(maxsplit=1)[1]):
                     console.print(item)
                 continue
-            # Phase 5.5.1: explicit tool requests are handled before model routing.
+            # A recognized command with missing or extra arguments is still local.
+            if command.startswith('/'):
+                console.print(f"指令参数不正确，请查看 /帮助 或 /help advanced。指令 {command.split()[0]}", markup=False)
+                continue
+            # explicit tool requests are handled before model routing.
             # A denied tool must never be silently converted into run_python_code.
             explicit_policy = explicit_tool_policy(user_input)
             if explicit_policy and explicit_policy[1] == 'deny':
@@ -1885,10 +1880,10 @@ async def run_interactive_app():
                               f"安全策略：{explanation}\n"
                               "执行状态：DENIED；未执行任何工具。[/yellow]")
                 continue
-            # Phase 5.10a.1e: answer-only requests must not be turned into
+            # answer-only requests must not be turned into
             # autonomous tool plans merely because a classifier guesses "task".
             intent_decision = inspect_intent(user_input)
-            # Phase 5.7: ordinary natural language is the primary task interface.
+            # ordinary natural language is the primary task interface.
             # Existing developer commands and explicit forbidden-tool policy stay authoritative.
             if auto_mode and multi_flow is not None:
                 try:
@@ -1904,8 +1899,8 @@ async def run_interactive_app():
                 except Exception as exc:
                     console.print(f'[yellow]自动任务规划失败（未执行新工具）: {exc}[/yellow]')
                     continue
-            # Phase 5.5: model suggests a route, never an authorization.
-            # Explicit code intent retains Phase 5.4b compatibility even if auto is off.
+            # model suggests a route, never an authorization.
+            # Explicit code intent retains the legacy approval flow even if auto is off.
             selected = None
             if auto_mode and explicit_policy is None:
                 try:
@@ -1984,7 +1979,7 @@ async def run_interactive_app():
                               f"持久授权: /permit {token} always\n"
                               f"拒绝: /deny-read[/yellow]")
                 continue
-            # Phase 5.10a.1f: explanation-only turns use a model with NO tools.
+            # explanation-only turns use a model with NO tools.
             # The MCP gateway remains the independent final authorization layer.
             if intent_decision.explanation_requested and not intent_decision.execution_requested:
                 response = await agent.answer_only(user_input)
