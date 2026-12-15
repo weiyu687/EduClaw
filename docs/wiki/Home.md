@@ -34,8 +34,8 @@
 
 侧栏提供项目工作区、会话记忆与统一资料库：同一项目归组多个对话，并共享项目指令与明确选择的资料；每个会话仍保留独立历史与记忆。普通对话和任务规划自动获取相关项目资料，保留原文和引用来源。操作步骤与边界见 [GUI 使用指南](GUI-Guide.md)。
 
-当前活跃开发分支为 `codex/roadmap-development`。主要验证 Windows 本机使用，后端 Python + MCP + LangGraph + SQLite，前端 TypeScript + React + Vite。
+默认分支为 `main`。主要验证 Windows 本机使用，后端 Python + MCP + LangGraph + SQLite，前端 TypeScript + React + Vite。
 
 尚未交付桌面安装包、完整 Python 依赖锁定、多用户服务、任意 MCP 工具一键安装或完整生产安全审计。本机终端的起始目录不是沙箱；公开搜索不保证全网覆盖。
 
-[源代码](https://github.com/weiyu687/EduClaw/tree/codex/roadmap-development) · [GitHub Wiki](https://github.com/weiyu687/EduClaw/wiki) · [文档网站](https://weiyu687.github.io/EduClaw/)
+[源代码](https://github.com/weiyu687/EduClaw/tree/main) · [GitHub Wiki](https://github.com/weiyu687/EduClaw/wiki) · [文档网站](https://weiyu687.github.io/EduClaw/)

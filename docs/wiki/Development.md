@@ -86,7 +86,7 @@ python scripts/windows_docs_e2e.py
 
 先将文档修改与图片提交开发分支；Wiki 产物推送 Wiki 仓库的 master，站点产物推送项目 gh-pages。发布目录必须指向对应 checkout，不能把临时运行数据库混入提交。
 
-网站是纯静态文档，不部署本机 API。GitHub Pages 构建完成后检查在线图片与页面。阶段记录见 [开发进度](https://github.com/weiyu687/EduClaw/blob/codex/roadmap-development/docs/DEVELOPMENT_STATUS.md)。
+网站是纯静态文档，不部署本机 API。GitHub Pages 构建完成后检查在线图片与页面。阶段记录见 [开发进度](https://github.com/weiyu687/EduClaw/blob/main/docs/DEVELOPMENT_STATUS.md)。
 
 ## 贡献约定
 

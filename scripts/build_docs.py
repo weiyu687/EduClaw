@@ -50,9 +50,10 @@ def sources():
         '| --- | --- | --- |',
     ]
     for item in command_catalog():
+        names = " · ".join(f"`{name}`" for name in [item["command"], *item["aliases"]])
         description = item["description"].replace("|", r"\|")
         rows.append(
-            f"| `{item['command']}` | {item['title']} | {'CLI' if item['action'] == 'cli' else 'GUI'}：{description} |"
+            f"| {names} | {item['title']} | {'CLI' if item['action'] == 'cli' else 'GUI'}：{description} |"
         )
     rows += [
         '',
@@ -127,7 +128,7 @@ def build(site, wiki=None):
 <link rel="stylesheet" href="style.css"><script src="search.js" defer></script></head>
 <body><a class="skip" href="#content">跳到正文</a><header><a class="brand" href="index.html">E <strong>EduClaw</strong><span>文档</span></a><div><a href="https://github.com/weiyu687/EduClaw/wiki">Wiki</a><a href="https://github.com/weiyu687/EduClaw">GitHub ↗</a></div></header>
 <div class="layout"><aside><label for="search">搜索文档</label><input id="search" type="search" placeholder="功能、指令、故障…"><nav aria-label="文档目录">{nav}</nav><p>让每一步，都有据可查。</p></aside>
-<main id="content"><div id="search-results" aria-live="polite"></div><article>{body}</article><footer>EduClaw · 当前开发版本 · Markdown 与 GitHub Wiki 同源<br><a href="https://github.com/weiyu687/EduClaw/tree/codex/roadmap-development/docs/wiki">查看文档源文件</a></footer></main><nav class="toc" aria-label="本页目录"><strong>本页内容</strong>{toc_html}</nav></div></body></html>'''
+<main id="content"><div id="search-results" aria-live="polite"></div><article>{body}</article><footer>EduClaw · 当前开发版本 · Markdown 与 GitHub Wiki 同源<br><a href="https://github.com/weiyu687/EduClaw/tree/main/docs/wiki">查看文档源文件</a></footer></main><nav class="toc" aria-label="本页目录"><strong>本页内容</strong>{toc_html}</nav></div></body></html>'''
         (site / filename(name)).write_text(page, encoding='utf-8')
     (site / 'search-index.json').write_text(
         json.dumps(search, ensure_ascii=False), encoding='utf-8'

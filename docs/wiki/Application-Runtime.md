@@ -59,7 +59,7 @@ python -m educlaw init D:\apps\research-helper --id research-helper --plugins ch
 python D:\apps\research-helper\main.py
 ```
 
-`init` 生成 `app.toml`、独立入口、Skills 目录及说明。默认模型是明确标注的离线回声，仅用于检查安装；连接真实模型后才有 LLM 能力。[独立笔记应用源码](https://github.com/weiyu687/EduClaw/tree/codex/roadmap-development/examples/standalone-agent)展示业务 API 与只读 agent 工具的组合。
+`init` 生成 `app.toml`、独立入口、Skills 目录及说明。默认模型是明确标注的离线回声，仅用于检查安装；连接真实模型后才有 LLM 能力。[独立笔记应用源码](https://github.com/weiyu687/EduClaw/tree/main/examples/standalone-agent)展示业务 API 与只读 agent 工具的组合。
 
 ## 配置与隔离
 
@@ -204,4 +204,4 @@ python -m pytest test/test_app_runtime.py -q
 
 正式 Python 回归 588 项通过，其中新增 SDK 测试 25 项；两个已有手动异步记忆脚本按项目原约定排除。独立 venv 中安装 wheel 后，两个应用进程经真实本机 HTTP 与确定性模型协议夹具完成并行工具调用、业务数据与会话隔离、事件记录、重启及请求幂等验证。安装包只包含 `educlaw` 命名空间和分发元数据，无平台数据库、密钥或缓存。
 
-这项验收证明后端协议、工具链和隔离行为；模型夹具不等于真实 LLM。当时的真实模型提供方检查返回 HTTP 402，真实模型验收未通过，需解决提供方计费或访问问题后重试。完整开发记录见[源码中的阶段记录](https://github.com/weiyu687/EduClaw/blob/codex/roadmap-development/docs/DEVELOPMENT_STATUS.md)。
+这项验收证明后端协议、工具链和隔离行为；模型夹具不等于真实 LLM。当时的真实模型提供方检查返回 HTTP 402，真实模型验收未通过，需解决提供方计费或访问问题后重试。完整开发记录见[源码中的阶段记录](https://github.com/weiyu687/EduClaw/blob/main/docs/DEVELOPMENT_STATUS.md)。

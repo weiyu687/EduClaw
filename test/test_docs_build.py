@@ -17,6 +17,7 @@ def test_published_navigation_assets_and_search(tmp_path):
     assert [entry["url"] for entry in index] == [filename(name) for name, _ in PAGES]
     for name, _ in PAGES:
         html = (site / filename(name)).read_text(encoding="utf8")
+        assert "codex/roadmap-development" not in html
         assert html.count("<h1") == 1, name
         for target in re.findall(r'(?:href|src)="([^"]+)"', html):
             if target.startswith(("https:", "http:", "mailto:")):

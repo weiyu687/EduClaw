@@ -12,12 +12,12 @@ EduClaw 提供一个本地 AI 工作台和一个可独立安装的 Python 运行
 
 ## 安装与启动
 
-当前活跃开发分支是 `codex/roadmap-development`，已验证平台为 Windows、Python 3.11、Node.js/npm 和 Microsoft Edge。Python 代码沙箱需要 Docker；本机终端无需 Docker。
+默认分支是 `main`，已验证平台为 Windows、Python 3.11、Node.js/npm 和 Microsoft Edge。Python 代码沙箱需要 Docker；本机终端无需 Docker。
 
 项目尚未提供完整锁定的 Python 安装清单或一键安装包。先按[安装指南](https://weiyu687.github.io/EduClaw/Getting-Started.html)准备 Python 环境和工具依赖，再执行：
 
 ```powershell
-git clone --branch codex/roadmap-development https://github.com/weiyu687/EduClaw.git
+git clone https://github.com/weiyu687/EduClaw.git
 cd EduClaw
 python -m pip install -r integrations/terminal/requirements.txt
 npm ci --prefix integrations/filesystem
@@ -146,6 +146,19 @@ python scripts/setup_retrieval.py
 模型约 530 MB，CPU 本地运行，正常检索不联网下载或发送嵌入请求。论文依据、领域扩展方法和实测边界见 [专家模式与检索](https://weiyu687.github.io/EduClaw/Expert-Mode.html)。可扩展的结构不等于已经具备所有专业的专家水平，每个新领域仍需资料与实际验收。
 
 ## GUI 与 CLI 对照
+
+输入 `/帮助` 或 `/help` 查看常用指令，使用 `/帮助 高级` 或 `/help advanced` 查看完整中英文对照。命令名不区分英文大小写。路径、代码、会话 ID 和确认词保留原样。
+
+| 中文 | English | 用途 |
+| --- | --- | --- |
+| `/项目` | `/projects` | 列出项目 |
+| `/资料库 搜索 预算` | `/library search 预算` | 在已挂载资料中检索 |
+| `/流程 2` | `/flow 2` | 核对任务步骤和输出 |
+| `/状态` | `/progress` | 查看选中任务的进度 |
+| `/恢复` | `/unpause` | 解除任务暂停 |
+
+`/status ID` 与 `/resume ID` 用于运行记录，分别对应 `/运行状态 ID` 和 `/恢复运行 ID`。
+
 
 | 想做的事 | GUI | CLI |
 | --- | --- | --- |

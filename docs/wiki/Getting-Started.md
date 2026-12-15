@@ -20,7 +20,7 @@
 ## 获取当前开发版本
 
 ```powershell
-git clone --branch codex/roadmap-development https://github.com/weiyu687/EduClaw.git
+git clone https://github.com/weiyu687/EduClaw.git
 cd EduClaw
 ```
 
