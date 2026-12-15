@@ -6,7 +6,8 @@ No LLM is involved in approval or task selection.
 import re
 from core.commands import alias_guide, normalize_command
 
-HELP = '''EduClaw 命令速查
+HELP = '''EduClaw 命令速查 · 教师个人助手
+  /聊天 为五年级设计一道分数比较题，附解题思路和常见误区。
   /帮助 或 /help                 查看常用操作，/帮助 高级 查看全部中英文对照
   /聊天 或 /chat                 切换到对话，附加文字可单次提问
   /任务模式 或 /task-mode        切换到任务模式

@@ -17,7 +17,7 @@ class PolicyEngineTests(unittest.TestCase):
 
     def test_read_classification(self):
         self.assertEqual(evaluate('extract_pdf', {'pdf_path': '/tmp/a.pdf'}).risk, Risk.READ)
-        self.assertEqual(evaluate('get_weather', {}).risk, Risk.READ)
+        self.assertEqual(evaluate('public_search', {}).risk, Risk.READ)
         self.assertFalse(evaluate('extract_pdf', {}).allowed)
 
     def test_no_approval_cannot_execute(self):
@@ -44,7 +44,7 @@ class PolicyEngineTests(unittest.TestCase):
     def test_policy_is_immutable_decision(self):
         from dataclasses import FrozenInstanceError
 
-        result = evaluate('get_weather', {})
+        result = evaluate('public_search', {})
         with self.assertRaises(FrozenInstanceError):
             result.allowed = False
 

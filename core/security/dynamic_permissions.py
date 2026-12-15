@@ -7,7 +7,7 @@ import re
 import sqlite3
 from contextlib import contextmanager
 
-from core.security.tool_onboarding import _path, list_tools
+from core.security.tool_onboarding import _path, VISIBLE_TOOLS
 from core.security.policy_engine import FILE_ARGUMENTS, PUBLIC_READ, APPROVAL_EXECUTE
 
 
@@ -44,7 +44,7 @@ def classification(name):
 
 def _inventory():
     with _db() as db:
-        rows = db.execute('SELECT server,name,fingerprint,description,reviewed FROM tool_inventory ORDER BY server,name').fetchall()
+        rows = db.execute(f'SELECT server,name,fingerprint,description,reviewed FROM {VISIBLE_TOOLS}').fetchall()
     return [dict(zip(('server','name','fingerprint','description','reviewed'), row)) for row in rows]
 
 
@@ -72,7 +72,7 @@ def effective(item):
     with _db() as db:
         row = db.execute('SELECT fingerprint,mode FROM dynamic_tool_preferences WHERE server=? AND name=?',
                          (item['server'], item['name'])).fetchone()
-    if item['name'] in ('get_weather', 'run_python_code'):
+    if item['name'] in ('public_search', 'run_python_code'):
         from core.security.permission_center import get_mode
         if get_mode(item['name']) == 'deny':
             return 'deny'
@@ -95,7 +95,7 @@ def set_permission(identifier, mode):
                       VALUES(?,?,?,?) ON CONFLICT(server,name) DO UPDATE SET
                       fingerprint=excluded.fingerprint,mode=excluded.mode''',
                    (item['server'],item['name'],item['fingerprint'],mode))
-    if item['name'] in ('get_weather', 'run_python_code'):
+    if item['name'] in ('public_search', 'run_python_code'):
         from core.security.permission_center import set_mode
         set_mode(item['name'], mode)
     return item
@@ -106,7 +106,7 @@ def reset_permission(identifier):
     with _db() as db:
         db.execute('DELETE FROM dynamic_tool_preferences WHERE server=? AND name=?',
                    (item['server'],item['name']))
-    if item['name'] in ('get_weather', 'run_python_code'):
+    if item['name'] in ('public_search', 'run_python_code'):
         from core.security.permission_center import set_mode
         set_mode(item['name'], classification(item['name'])[1])
     return item

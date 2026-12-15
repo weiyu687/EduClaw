@@ -19,19 +19,19 @@ class PermissionCenterTests(unittest.TestCase):
         self.env.stop()
         self.tmp.cleanup()
 
-    def test_default_weather(self):
-        self.assertEqual(get_mode('get_weather'), 'auto')
+    def test_default_public_search(self):
+        self.assertEqual(get_mode('public_search'), 'auto')
 
     def test_persistent_deny(self):
-        set_mode('get_weather', 'deny')
-        self.assertEqual(get_mode('get_weather'), 'deny')
+        set_mode('public_search', 'deny')
+        self.assertEqual(get_mode('public_search'), 'deny')
         with self.assertRaises(GlobalToolDenied):
-            authorize('get_weather', {})
+            authorize('public_search', {'query': 'Gravity'})
 
     def test_reenable(self):
-        set_mode('get_weather', 'deny')
-        set_mode('get_weather', 'auto')
-        authorize('get_weather', {'city': '北京'})
+        set_mode('public_search', 'deny')
+        set_mode('public_search', 'auto')
+        authorize('public_search', {'query': 'Gravity'})
 
     def test_unknown_denied(self):
         with self.assertRaises(ValueError):
@@ -49,14 +49,14 @@ class PermissionCenterTests(unittest.TestCase):
             authorize('run_python_code', {'code': 'print(1)'})
 
     def test_natural_language(self):
-        self.assertEqual(parse_natural_language('禁止天气查询'), ('weather', 'deny'))
-        self.assertEqual(parse_natural_language('允许天气查询'), ('weather', 'auto'))
+        self.assertEqual(parse_natural_language('禁止百科检索'), ('public_search', 'deny'))
+        self.assertEqual(parse_natural_language('允许百科检索'), ('public_search', 'auto'))
         self.assertEqual(parse_natural_language('查看我的权限设置'), ('show', None))
         self.assertEqual(parse_natural_language('撤销读取授权 3'), ('revoke', 3))
 
     def test_no_composite_commands(self):
-        self.assertIsNone(parse_natural_language('允许天气查询，然后运行 Python'))
-        self.assertIsNone(parse_natural_language('如何允许天气查询？'))
+        self.assertIsNone(parse_natural_language('允许百科检索，然后运行 Python'))
+        self.assertIsNone(parse_natural_language('如何允许百科检索？'))
 
 
 if __name__ == '__main__':

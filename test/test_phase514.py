@@ -49,9 +49,9 @@ def test_duplicate_and_copy_isolation():
     assert registry.get('extract_csv')['inputSchema']['required'] == ['csv_path']
 
 
-def test_missing_weather_parameter_is_rejected():
+def test_missing_public_search_parameter_is_rejected():
     with pytest.raises(GlobalToolDenied, match='schema'):
-        authorize('get_weather', {})
+        authorize('public_search', {})
 
 
 def test_csv_permission_deny_and_once(tmp_path):

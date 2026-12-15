@@ -256,7 +256,7 @@ class SafeToolAdapter:
         """
         # Retry policy is deliberately conservative. Tools with side effects
         # (including Python execution) must never be replayed automatically.
-        safe_read_only = {'get_weather', 'extract_pdf', 'extract_word',
+        safe_read_only = {'extract_pdf', 'extract_word',
                           'extract_pptx', 'extract_xlsx', 'extract_py', 'get_all_files'}
         max_attempts = 3 if self.enable_recovery and tool_name in safe_read_only else 1
         last_error = None

@@ -13,7 +13,7 @@ from core.terminal.broker import Runtime
 def main():
     with tempfile.TemporaryDirectory(prefix='educlaw-domain-terminal-') as folder:
         work=Path(folder);StateManager(work/'educlaw_state.sqlite3').ensure_session('domain-terminal')
-        experts=Experts(work);profile={k:v for k,v in templates()[1].items() if k in FIELDS}
+        experts=Experts(work);profile={k:v for k,v in next(p for p in templates() if p['id']=='software').items() if k in FIELDS}
         profile.update(id='terminal-domain',prompt='最终总结必须以“工程验收”开头。请依据真实终端输出确认任务。')
         did=Library(work).add('domain-terminal','acceptance.md','测试要求：终端测试标记是 DOMAIN_TERMINAL_742。'.encode())['id']
         profile['documents']=[did];experts.save('domain-terminal',profile);experts.use('domain-terminal',profile['id'])

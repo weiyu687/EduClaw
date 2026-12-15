@@ -859,7 +859,10 @@ async def run_interactive_app():
             # dynamic tool permissions. Both entry paths use
             # the same trusted service; no LLM may issue permissions.
             from core.security import dynamic_permissions as dp
-            dp_action = dp.parse_intent(command) if not command.startswith('/') else None
+            from core.security.permission_center import parse_natural_language, set_mode, render as render_permission_center
+            # Resolve named Chinese actions before the generic tool-name matcher.
+            permission_action = None if command.startswith('/') else parse_natural_language(command)
+            dp_action = None if permission_action or command.startswith('/') else dp.parse_intent(command)
             if dp_action or command.startswith(('/permission-info ', '/permission-reset ')):
                 try:
                     if dp_action:
@@ -886,20 +889,20 @@ async def run_interactive_app():
                 continue
             # trusted natural-language permission actions.
             # Parse before generic LLM routing; never let LLM issue grants.
-            from core.security.permission_center import parse_natural_language, set_mode, render as render_permission_center
             if not command.startswith('/'):
-                permission_action = parse_natural_language(command)
                 if permission_action:
                     kind, value = permission_action
                     if kind == 'show':
                         console.print(render_permission_center(agent.session_id))
-                    elif kind == 'weather':
-                        set_mode('get_weather', value)
+                    elif kind == 'public_search':
                         try:
-                            dp.set_permission('get_weather', value)
+                            dp.set_permission('public_search', value)
                         except LookupError:
-                            pass  # Legacy weather setting remains valid before tool discovery.
-                        console.print('[green]天气工具权限已更新[/green]' if value == 'auto' else '[yellow]天气工具已禁用[/yellow]')
+                            set_mode('public_search', value)
+                        except ValueError as exc:
+                            console.print(f'[yellow]权限未变更：{exc}[/yellow]')
+                            continue
+                        console.print('[green]百科检索工具权限已更新[/green]' if value == 'auto' else '[yellow]百科检索工具已禁用[/yellow]')
                     elif kind == 'revoke':
                         console.print('[green]已撤销读取授权[/green]' if revoke(value, agent.session_id) else '[yellow]未找到可撤销的授权[/yellow]')
                     elif kind == 'read':

@@ -1,32 +1,5 @@
 [
   {
-    "name": "get_weather",
-    "description": "返回指定城市的天气。",
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "city": {
-          "type": "string"
-        }
-      },
-      "required": [
-        "city"
-      ]
-    },
-    "version": "1.0.0",
-    "sdk_version": 1,
-    "adapter": "get_weather",
-    "risk": "public_read",
-    "resource_argument": null,
-    "plannable": false,
-    "extensions": [],
-    "output_encoding": "text",
-    "output_schema": {
-      "type": "string"
-    },
-    "max_output_bytes": 2000000
-  },
-  {
     "name": "extract_pdf",
     "description": "从 PDF 文件中提取内容 (文本 + 表格)",
     "inputSchema": {

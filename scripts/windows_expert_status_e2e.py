@@ -17,12 +17,12 @@ def main():
     from playwright.sync_api import sync_playwright,expect
     with tempfile.TemporaryDirectory(prefix='educlaw-select-') as folder,sync_playwright() as p:
         work=Path(folder);conversation=Conversation(work/'educlaw_state.sqlite3');conversation.state.ensure_session('select-demo')
-        experts=Experts(work);profile={k:v for k,v in templates()[1].items() if k in FIELDS};profile.update(id='status-domain',name='状态测试专家')
+        experts=Experts(work);profile={k:v for k,v in next(p for p in templates() if p['id']=='software').items() if k in FIELDS};profile.update(id='status-domain',name='状态测试专家')
         experts.save('select-demo',profile)
-        rid,_=conversation.begin('select-demo','请帮我修复项目中的代码问题')
-        suggestion=experts.recommend('修复 TypeScript bug 并运行测试')
+        rid,_=conversation.begin('select-demo','请整理班级成绩表')
+        suggestion=experts.recommend('核对成绩表并汇总学情数据')
         with conversation.state._connection() as db:
-            db.execute("UPDATE chat_turns SET status='completed',answer=?,proposal=? WHERE id=?",('这个目标适合创建任务。',json.dumps({'goal':'修复 TypeScript bug 并运行测试','reason':'需要修改文件并验证','expert':suggestion},ensure_ascii=False),rid))
+            db.execute("UPDATE chat_turns SET status='completed',answer=?,proposal=? WHERE id=?",('这个目标适合创建任务。',json.dumps({'goal':'核对成绩表并汇总学情数据','reason':'需要读取表格并核对结果','expert':suggestion},ensure_ascii=False),rid))
         server,thread=start_server(work);server.workspace.model_factory=DeterministicModel;browser=p.chromium.launch(channel='msedge',headless=True)
         page=browser.new_page();errors=[];requests=[]
         page.on('pageerror',lambda error:errors.append(str(error)))
@@ -35,9 +35,9 @@ def main():
             expect(page.get_by_role('heading',name='状态测试专家',exact=False)).to_be_visible()
             page.screenshot(path=str(ROOT/'logs'/'expert_selection_ui.png'),full_page=True)
             page.get_by_label('关闭管理面板').click()
-            page.get_by_role('button',name='使用软件工程开始任务',exact=True).click()
-            expect(page.get_by_label('本次任务专家模式',exact=True)).to_have_value('software')
-            expect(page.get_by_label('任务输入',exact=True)).to_have_value('修复 TypeScript bug 并运行测试')
+            page.get_by_role('button',name='使用学情分析开始任务',exact=True).click()
+            expect(page.get_by_label('本次任务专家模式',exact=True)).to_have_value('data')
+            expect(page.get_by_label('任务输入',exact=True)).to_have_value('核对成绩表并汇总学情数据')
             page.get_by_label('本次任务专家模式',exact=True).select_option('status-domain')
             page.get_by_label('任务输入',exact=True).fill('使用 run_python_code 计算 6*7，只创建一个计算步骤。')
             page.get_by_role('button',name='提交任务 ↑',exact=True).click()
