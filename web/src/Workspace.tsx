@@ -570,30 +570,30 @@ export function Workspace({
   const prompts = [
     {
       icon: 'spark',
-      title: '分析一个问题',
-      description: '从现象到原因和可行方案',
-      text: '帮我分析这个问题。先梳理已知信息、关键假设和下一步。',
+      title: '设计一节课',
+      description: '安排活动、提问和随堂检查',
+      text: '为五年级设计一节 40 分钟的异分母分数加法课。用一个生活情境导入，安排同伴讨论，最后给一道随堂检查题和参考答案。',
       mode: 'chat',
     },
     {
-      icon: 'globe',
-      title: '追踪 AI 新动态',
-      description: '收集资讯，保留可靠来源',
-      text: '给我昨天的 AI 新闻资讯，归纳重点并列出来源。',
+      icon: 'chat',
+      title: '起草家长通知',
+      description: '把事项和准备清单写清楚',
+      text: '为班级阅读分享会起草一则简短的家长通知，提醒学生带一本喜欢的书和一张阅读卡。时间和地点留空待填。',
       mode: 'chat',
     },
     {
       icon: 'image',
-      title: '分析文件或图片',
-      description: '提取信息、解释界面与视觉内容',
-      text: '请分析我上传的图片，说明你观察到的内容和可以采取的下一步。',
+      title: '讲评作业图片',
+      description: '找出易错点，设计订正追问',
+      text: '请根据我上传的已去标识作业图片，指出第一处错误，给出一个引导学生自己订正的问题。看不清的地方请标明。',
       mode: 'chat',
     },
     {
       icon: 'folder',
-      title: '推进本机项目',
-      description: '使用工具执行并验证复杂工作',
-      text: '检查当前工作目录，理解项目现状，选择下一项重要改进并在测试通过后交付。',
+      title: '分析班级学情',
+      description: '核对成绩表，整理共性难点',
+      text: '读取工作目录中已去标识的成绩表（请填写文件绝对路径），检查重复记录和缺考标记，按题汇总正确率并注明分母。列出需要讲评的知识点和补救练习，不输出个人排名。',
       mode: 'task',
     },
   ];
@@ -708,9 +708,9 @@ export function Workspace({
               <div className="welcome-emblem">
                 <Icon name="spark" size={30} />
               </div>
-              <span className="eyebrow">CHAT. ACT. VERIFY.</span>
-              <h2>一个能对话，也能行动的 Agent。</h2>
-              <p>连接上下文、工具和本机环境，把请求推进到可验证的结果。</p>
+              <span className="eyebrow">EDUCLAW</span>
+              <h2>老师，今天想准备什么？</h2>
+              <p>告诉我年级、学科和教学目标，或从下面的示例开始。</p>
               <div className="starter-grid">
                 {prompts.map((p) => (
                   <button
@@ -755,7 +755,7 @@ export function Workspace({
                     <Icon name="spark" size={18} />
                   </span>
                   <strong>EduClaw</strong>
-                  <small>本地智能 Agent</small>
+                  <small>教师个人助手</small>
                 </div>
                 {t.answer ? (
                   <>
@@ -810,9 +810,9 @@ export function Workspace({
       )}
       {mode === 'task' && (
         <div className="task-intro">
-          <span className="eyebrow">FROM IDEA TO DONE</span>
-          <h2>把想法，变成成果。</h2>
-          <p>描述你的目标，EduClaw 会选择工具、推进步骤，并在需要时请你确认。</p>
+          <span className="eyebrow">教学任务</span>
+          <h2>这次要处理哪些教学材料？</h2>
+          <p>写明资料路径和预期结果。提交前请移除学生姓名、学号等个人信息。</p>
         </div>
       )}
       {project && (
@@ -848,7 +848,7 @@ export function Workspace({
         <div className="composer-heading">
           <span>
             <Icon name={mode === 'chat' ? 'chat' : 'spark'} size={15} />
-            {mode === 'chat' ? '向 Agent 提出请求' : '描述要完成的目标'}
+            {mode === 'chat' ? '与教学助手对话' : '描述要完成的目标'}
           </span>
           <span className="composer-count">{text.length ? text.length + ' / 4000' : ''}</span>
         </div>
@@ -881,7 +881,7 @@ export function Workspace({
           placeholder={
             session
               ? mode === 'chat'
-                ? '输入消息，或上传图片进行分析…'
+                ? '输入教学问题，或上传已遮盖个人信息的图片…'
                 : '描述目标、目录、约束和验收标准…'
               : '点击“新建对话”开始使用…'
           }

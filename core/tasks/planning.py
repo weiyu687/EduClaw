@@ -73,7 +73,7 @@ class PlanManager:
         if not session_id or not goal or len(goal) > 1000:
             raise ValueError('请输入有效目标（不超过1000字）')
         from langchain_core.messages import SystemMessage, HumanMessage
-        prompt = ('你是任务规划器。仅生成任务计划，不执行任务、不调用工具。'
+        prompt = ('你是教师个人助手的任务规划器。处理学生资料时优先本地汇总，不向公开工具提交个人数据，不代发通知或发布成绩。仅生成任务计划，不执行任务、不调用工具。'
                   '只输出严格 JSON 对象：{"steps":[{"title":"步骤说明","requires_approval":false}]}。'
                   '步骤数量 2～12，标题简洁明确。涉及文件覆盖、外部发送、代码执行、支付、删除等有副作用的步骤'
                   '必须将 requires_approval 设置为 true。不要输出 Markdown 或解释。')

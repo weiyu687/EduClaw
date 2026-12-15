@@ -12,7 +12,7 @@ from pathlib import Path
 # Conservative capability registry. Future integrations register here, not in CLI.
 CAPABILITIES = {
     'run_terminal': {'label':'本机终端命令','modes':('always_ask','deny'),'default':'always_ask'},
-    'get_weather': {'label': '天气查询（未配置数据源）', 'modes': ('auto', 'deny'), 'default': 'auto'},
+    'public_search': {'label': '维基百科资料检索', 'modes': ('auto', 'deny'), 'default': 'auto'},
     'run_python_code': {'label': 'Python 代码执行', 'modes': ('always_ask', 'deny'), 'default': 'always_ask'},
 }
 
@@ -65,7 +65,7 @@ def render(session_id):
     lines.extend(f"- #{g['id']} {g['scope']} {g['path']}" for g in grants)
     if not grants:
         lines.append('- 暂无')
-    lines.append('可以直接说：禁止天气查询、允许天气查询、撤销读取授权 3、允许读取 D:\\Research（会再次确认）')
+    lines.append('可以直接说：禁止百科检索、允许百科检索、撤销读取授权 3、允许读取 D:\\Teaching（会再次确认）')
     return '\n'.join(lines)
 
 
@@ -76,10 +76,10 @@ def parse_natural_language(text):
         return None
     if re.fullmatch(r'(?:请|帮我|请你)?\s*(?:查看|显示|列出|打开|看看|管理)\s*(?:我的|当前)?\s*(?:工具)?权限(?:设置|中心|列表)?[。！!]?|(?:我的|当前)?\s*权限(?:有哪些|是什么)[？?]?', text):
         return ('show', None)
-    match = re.fullmatch(r'(?:请|帮我|请你)?\s*(?:禁止|禁用|关闭|不允许|允许|启用|开启)\s*(?:公开)?天气(?:查询|工具)?[。！!]?|(?:请|帮我|请你)?\s*(?:以后)?\s*(?:不要|别)\s*(?:再)?\s*(?:查询|查)天气[。！!]?', text)
+    match = re.fullmatch(r'(?:请|帮我|请你)?\s*(?:禁止|禁用|关闭|不允许|允许|启用|开启)\s*(?:维基)?百科检索[。！!]?|(?:请|帮我|请你)?\s*(?:以后)?\s*(?:不要|别)\s*(?:再)?\s*(?:查询|查)百科[。！!]?', text)
     if match:
         deny = any(w in text for w in ('禁止', '禁用', '关闭', '不允许', '不要', '别'))
-        return ('weather', 'deny' if deny else 'auto')
+        return ('public_search', 'deny' if deny else 'auto')
     match = re.fullmatch(r'(?:请|帮我|请你)?\s*(?:撤销|取消|移除)\s*(?:第)?\s*(\d+)\s*(?:号|个)?\s*(?:文件)?(?:读取)?授权[。！!]?|(?:请|帮我|请你)?\s*(?:撤销|取消|移除)\s*(?:文件)?(?:读取)?授权\s*(?:#|第)?\s*(\d+)[。！!]?', text)
     if match:
         return ('revoke', int(match.group(1) or match.group(2)))

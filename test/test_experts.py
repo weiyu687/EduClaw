@@ -12,7 +12,11 @@ def setup(tmp_path):
     c.state.ensure_session('a')
     c.state.ensure_session('b')
     experts = Experts(tmp_path)
-    profile = {k: v for k, v in templates()[0].items() if k in FIELDS}
+    profile = {
+        k: v
+        for k, v in next(p for p in templates() if p['id'] == 'research').items()
+        if k in FIELDS
+    }
     profile['id'] = 'custom-research'
     return c, experts, profile
 
@@ -66,7 +70,14 @@ def test_profile_validation_and_missing_documents(tmp_path):
     with pytest.raises(PermissionError):
         experts.save('missing', profile)
     with pytest.raises(ValueError):
-        experts.save('a', {k: v for k, v in templates()[0].items() if k in FIELDS})
+        experts.save(
+            'a',
+            {
+                k: v
+                for k, v in next(p for p in templates() if p['id'] == 'research').items()
+                if k in FIELDS
+            },
+        )
 
 
 def test_chat_receives_domain_guidance_and_preserves_source(tmp_path):
@@ -196,3 +207,44 @@ def test_expert_status_tracks_update_missing_resource_and_deleted_template(tmp_p
     assert experts.status('a')['active'] is None
     with pytest.raises(PermissionError):
         experts.status('missing')
+
+
+@pytest.mark.parametrize(
+    ('request_text', 'identifier'),
+    [
+        ('为五年级设计一份教案', 'lesson-design'),
+        ('批改这份作业并设计订正问题', 'assignment-review'),
+        ('分析成绩表和出勤记录', 'data'),
+        ('起草家长通知', 'learning'),
+        ('整理教研论文和证据', 'research'),
+    ],
+)
+def test_teaching_recommendations_do_not_activate(tmp_path, request_text, identifier):
+    _, experts, _ = setup(tmp_path)
+    assert experts.recommend(request_text, 'a')['id'] == identifier
+    assert experts.active('a') is None
+    if identifier in ('learning', 'assignment-review', 'data'):
+        assert not {'news_search', 'web_fetch', 'public_search', 'run_terminal'} & set(
+            experts.select('a', identifier)['tools']
+        )
+
+
+def test_existing_custom_profile_survives_new_preset(tmp_path):
+    _, experts, profile = setup(tmp_path)
+    profile.update(id='lesson-design', name='我的预设', builtin=False, version=1)
+    with experts.db() as db:
+        db.execute('INSERT INTO profiles VALUES(?,?)', (profile['id'], json.dumps(profile)))
+    assert experts.select('a', 'lesson-design')['name'] == '我的预设'
+    assert experts.save('a', {k: profile[k] for k in FIELDS})['version'] == 2
+    experts.remove('a', 'lesson-design')
+    assert experts.select('a', 'lesson-design')['builtin']
+
+
+def test_teacher_skills_follow_goal(tmp_path, monkeypatch):
+    from core.security.workspace_policy import select_capabilities
+    from core.skills import registry_for
+
+    monkeypatch.setattr('core.gui.permissions.denied', lambda name: False)
+    capabilities = select_capabilities('备课并批改错题', registry_for(tmp_path), [])
+    assert {'lesson-design', 'homework-grader'} <= set(capabilities['skills'])
+    assert 'get_weather' not in capabilities['tools']

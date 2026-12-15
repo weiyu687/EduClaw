@@ -105,7 +105,7 @@ class StepExecutor:
         try:
             from langchain_core.messages import HumanMessage, SystemMessage
             response = await model.ainvoke([
-                SystemMessage(content='你是 EduClaw 的任务执行助手。只使用已有知识完成一个文本步骤。不得声称已检索互联网、访问文件、运行代码、发送消息或执行工具。若需要外部资源，请明确说明无法完成。'),
+                SystemMessage(content='你是 EduClaw 教师个人助手。按学段和教学目标组织内容，区分学生题面与教师答案，评分建议须有依据并交教师复核。只使用已有知识完成一个文本步骤。不得声称已检索互联网、访问文件、运行代码、发送消息或执行工具。若需要外部资源，请明确说明无法完成。'),
                 HumanMessage(content=f'总体目标：{self.tasks.get(session_id, task_id)["goal"]}\n当前步骤：{step["title"]}\n请给出该步骤的文本成果。')
             ])
             content = response.content

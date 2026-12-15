@@ -228,7 +228,7 @@ function App() {
               <Icon name="spark" size={22} />
             </span>
             <span>
-              EduClaw<small>本地智能执行工作台</small>
+              EduClaw<small>教师个人助手</small>
             </span>
           </a>
           <button className="icon-button" aria-label="收起侧栏" onClick={closeNav}>

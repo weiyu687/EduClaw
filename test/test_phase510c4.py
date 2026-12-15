@@ -33,7 +33,7 @@ class TestDynamicPermissions(unittest.TestCase):
 
     def test_inventory_all_tools(self):
         for name in (
-            'get_weather',
+            'public_search',
             'extract_pdf',
             'run_python_code',
             'run_python_file',
@@ -42,7 +42,7 @@ class TestDynamicPermissions(unittest.TestCase):
             record_discovered('local-mcp', name)
         result = render_tools()
         for name in (
-            'get_weather',
+            'public_search',
             'extract_pdf',
             'run_python_code',
             'run_python_file',
@@ -52,7 +52,7 @@ class TestDynamicPermissions(unittest.TestCase):
 
     def test_defaults(self):
         for name, expected in [
-            ('get_weather', 'auto'),
+            ('public_search', 'auto'),
             ('extract_pdf', 'ask'),
             ('run_python_code', 'always_ask'),
             ('run_python_file', 'deny'),
@@ -81,19 +81,31 @@ class TestDynamicPermissions(unittest.TestCase):
         self.assertEqual(enforcement_mode('strange_tool'), 'deny')
 
     def test_schema_change_revokes_saved_preference(self):
-        record_discovered('local-mcp', 'get_weather', 'v1')
-        set_permission('get_weather', 'deny')
-        record_discovered('local-mcp', 'get_weather', 'v2')
+        record_discovered('local-mcp', 'public_search', 'v1')
+        set_permission('public_search', 'deny')
+        record_discovered('local-mcp', 'public_search', 'v2')
+        self.assertEqual(enforcement_mode('public_search'), 'deny')
+        reset_permission('public_search')
+        self.assertEqual(enforcement_mode('public_search'), 'auto')
+
+    def test_retired_tool_does_not_shift_review_numbers(self):
+        from core.security.tool_onboarding import list_tools, acknowledge
+        from core.tool_contracts import builtin_registry
+
+        record_discovered('local-mcp', 'get_weather')
+        record_discovered('local-mcp', 'public_search')
+        self.assertNotIn('get_weather', [t['name'] for t in builtin_registry().items()])
+        self.assertEqual([t['name'] for t in list_tools()], ['public_search'])
+        self.assertEqual(resolve_tool('1')['name'], 'public_search')
+        self.assertEqual(acknowledge(1), ('local-mcp', 'public_search'))
         self.assertEqual(enforcement_mode('get_weather'), 'deny')
-        reset_permission('get_weather')
-        self.assertEqual(enforcement_mode('get_weather'), 'auto')
 
     def test_ambiguous_names_fail_closed(self):
-        record_discovered('server-a', 'get_weather')
-        record_discovered('server-b', 'get_weather')
-        self.assertEqual(enforcement_mode('get_weather'), 'deny')
+        record_discovered('server-a', 'public_search')
+        record_discovered('server-b', 'public_search')
+        self.assertEqual(enforcement_mode('public_search'), 'deny')
         with self.assertRaises(ValueError):
-            resolve_tool('get_weather')
+            resolve_tool('public_search')
 
     def test_natural_language(self):
         self.assertEqual(parse_intent('查看所有工具权限')[0], 'list')

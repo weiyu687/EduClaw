@@ -36,9 +36,9 @@ def test_symlink_escape_denied(tmp_path, monkeypatch):
         authorize('extract_pdf', {'pdf_path': str(allowed / 'link.pdf')})
 
 
-def test_weather_allowed_without_roots(monkeypatch):
+def test_public_search_allowed_without_roots(monkeypatch):
     monkeypatch.delenv('EDUCLAW_READ_ROOTS', raising=False)
-    authorize('get_weather', {'city': 'Shanghai'})
+    authorize('public_search', {'query': 'Photosynthesis'})
 
 
 def test_actual_mcp_client_blocks_before_transport(monkeypatch):
@@ -57,5 +57,5 @@ def test_actual_mcp_client_blocks_before_transport(monkeypatch):
     with pytest.raises(GlobalToolDenied):
         asyncio.run(client.use_tool('run_python_code', {'code': 'print(1)'}))
     assert calls == []
-    asyncio.run(client.use_tool('get_weather', {'city': 'Shanghai'}))
-    assert calls == ['get_weather']
+    asyncio.run(client.use_tool('public_search', {'query': 'Photosynthesis'}))
+    assert calls == ['public_search']

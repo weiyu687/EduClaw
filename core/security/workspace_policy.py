@@ -50,7 +50,9 @@ def select_capabilities(goal,skills,existing):
     tools=[t['name'] for t in builtin_registry().items() if t['plannable'] and not denied(t['name'])]
     selected=list(existing)
     terms={'research-evidence':('搜索','研究','资料','search','research'), 'data-quality':('csv','数据','data'),
-           'project-audit':('预算','审计','对账'), 'learning-progress':('学习','成绩'),
+           'project-audit':('预算','审计','对账'), 'learning-progress':('学情','成绩','出勤','得分率'),
+           'lesson-design':('备课','教案','课堂活动','教学设计','分层练习','lesson plan'),
+           'homework-grader':('批改','作业反馈','错题','评分量规','订正','rubric'),
            'community-mcp-builder':('开发mcp','构建mcp','mcp服务'), 'community-frontend-design':('网页','界面','html','css'),
            'web-research':('联网','来源','新闻','最新','调研','search','research'),
            'code-review':('审查代码','代码审查','review','回归'),

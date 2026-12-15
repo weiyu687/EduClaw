@@ -70,10 +70,14 @@ def record_discovered(server, name, description='', input_schema=None, *, contra
     return {'changed': not old or old[0] != digest, 'reviewed': bool(reviewed)}
 
 
+# Keep the retired local descriptor out of every numbered list without changing saved preferences.
+VISIBLE_TOOLS = "tool_inventory WHERE NOT (server='local-mcp' AND name='get_weather') ORDER BY server,name"
+
+
 def list_tools():
     with _db() as db:
         return [dict(zip(('server','name','description','reviewed'), row)) for row in
-                db.execute('SELECT server,name,description,reviewed FROM tool_inventory ORDER BY server,name').fetchall()]
+                db.execute(f'SELECT server,name,description,reviewed FROM {VISIBLE_TOOLS}').fetchall()]
 
 
 def acknowledge(number):
@@ -81,7 +85,7 @@ def acknowledge(number):
     if not isinstance(number, int) or isinstance(number, bool) or number < 1:
         raise ValueError('请输入有效工具编号')
     with _db() as db:
-        row = db.execute('SELECT server,name FROM tool_inventory ORDER BY server,name LIMIT 1 OFFSET ?', (number - 1,)).fetchone()
+        row = db.execute(f'SELECT server,name FROM {VISIBLE_TOOLS} LIMIT 1 OFFSET ?', (number - 1,)).fetchone()
         if not row:
             raise LookupError('未找到该工具，请先查看工具列表')
         db.execute('UPDATE tool_inventory SET reviewed=1 WHERE server=? AND name=?', row)

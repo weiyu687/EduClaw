@@ -69,7 +69,7 @@ python -m core.gui.server
 python -m core.gui.server --port 8765 --data-dir D:\EduClawData
 ```
 
-先新建对话，发送普通问题；再按 [GUI 使用指南](GUI-Guide.md) 尝试任务和终端。
+先新建对话，尝试“为三年级设计一道乘法应用题，分开题目与答案”；再按 [GUI 使用指南](GUI-Guide.md) 尝试任务和终端。
 
 ## 启动 CLI 与共享数据
 

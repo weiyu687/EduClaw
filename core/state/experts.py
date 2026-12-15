@@ -13,15 +13,43 @@ from core.state.retrieval import tokens
 ROOT = Path(__file__).resolve().parents[2]
 FIELDS = {'id', 'name', 'description', 'prompt', 'workflow', 'skills', 'tools', 'documents'}
 KEYWORDS = {
+    'lesson-design': (
+        '教案',
+        '备课',
+        '教学设计',
+        '课堂活动',
+        '随堂练习',
+        '分层练习',
+        '出题',
+        '课时',
+        'lesson plan',
+    ),
+    'assignment-review': ('作业批改', '批改', '错题', '作业反馈', '评分量规', '订正', 'rubric'),
+    'data': (
+        '学情',
+        '成绩',
+        '出勤',
+        '得分率',
+        '数据',
+        '表格',
+        '统计',
+        '指标',
+        '报表',
+        'csv',
+        'json',
+        'data',
+        'analysis',
+    ),
+    'learning': ('家校', '家长', '通知', '寄语', '沟通', '班会', 'parent'),
     'research': (
+        '教研',
         '研究',
-        '分析',
         '论文',
         '证据',
         '文献',
         '来源',
         '调研',
-        '竞品',
+        '课标',
         'research',
         'paper',
         'evidence',
@@ -31,7 +59,6 @@ KEYWORDS = {
         '代码',
         '程序',
         '开发',
-        '测试',
         '调试',
         '修复',
         '仓库',
@@ -39,42 +66,66 @@ KEYWORDS = {
         'code',
         'software',
         'bug',
-        'test',
     ),
-    'learning': (
-        '写作',
-        '内容',
-        '文案',
-        '沟通',
-        '总结',
-        '改写',
-        '翻译',
-        '提案',
-        'writing',
-        'content',
-        'copy',
-    ),
-    'data': ('数据', '表格', '统计', '指标', '分析', '报表', 'csv', 'json', 'data', 'analysis'),
 }
 
 
 def templates():
+    documents = ['extract_pdf', 'extract_word', 'extract_text', 'mcp_read_file', 'write_text_file']
     rows = [
         (
-            'research',
-            '研究分析',
-            '拆解问题、比较证据并形成可验证结论。',
-            '先明确目标、受众和时间范围。区分原始证据、推断与未知；引用可核查来源，不编造资料。',
-            '问题拆解 → 资料检索 → 比较证据与局限 → 形成可验证结论。',
-            ['research-evidence', 'doc_retrieve'],
+            'lesson-design',
+            '备课与出题',
+            '编排课堂活动，设计分层练习与随堂检查。',
+            '依据学段和材料安排教学。时间合计须符合课时，区分学生题面和教师参考答案。标明可能的误解及追问。',
+            '明确目标 → 安排活动 → 设计练习 → 核对时间和答案。',
+            ['lesson-design', 'doc_retrieve'],
+            [*documents, 'extract_pptx', 'public_search'],
+        ),
+        (
+            'assignment-review',
+            '作业反馈',
+            '依据量规分析作答，提供订正建议。',
+            '只依据实际作答和给定标准逐项反馈。辨认不清处请教师核对，不推测学生能力或代定最终成绩。',
+            '核对题目与量规 → 标出证据 → 分析错误 → 提供订正问题与复核清单。',
+            ['homework-grader'],
+            [*documents, 'mcp_list_files', 'extract_py'],
+        ),
+        (
+            'data',
+            '学情分析',
+            '核对成绩表和出勤记录，定位班级共性难点。',
+            '检查缺失、重复和分值范围。区分缺考与零分，使用匿名编号，给出统计分母和局限，不作自动处分决定。',
+            '核对规则 → 检查数据 → 汇总班级表现 → 建议补救活动。',
+            ['learning-progress', 'data-quality'],
             [
-                'public_search',
-                'news_search',
-                'web_fetch',
-                'github_repository_search',
-                'extract_pdf',
+                'extract_csv',
+                'extract_xlsx',
+                'extract_json',
+                'extract_jsonl',
+                'profile_csv',
                 'extract_text',
+                'run_python_code',
+                'write_text_file',
             ],
+        ),
+        (
+            'learning',
+            '家校沟通',
+            '起草家长通知、家访提纲和班级提醒。',
+            '使用尊重、具体的语言，区分可观察事实和建议。群发稿不得包含个人成绩或其他学生信息。缺少的日期地点标为待确认，不代发。',
+            '确认对象 → 提炼事实 → 起草行动清单 → 检查隐私与语气。',
+            ['doc_retrieve'],
+            documents.copy(),
+        ),
+        (
+            'research',
+            '教学研究',
+            '对照教材与研究文献，整理教研证据。',
+            '明确学段、学科和研究问题，区分原文、推断和未知。不编造文献、页码或课标条文。',
+            '界定问题 → 检索材料 → 比较证据 → 提出课堂试验与观察指标。',
+            ['research-evidence', 'doc_retrieve'],
+            [*documents, 'public_search', 'news_search', 'web_fetch'],
         ),
         (
             'software',
@@ -93,44 +144,12 @@ def templates():
                 'run_python_code',
             ],
         ),
-        (
-            'learning',
-            '内容与沟通',
-            '撰写、改写、总结和面向受众组织表达。',
-            '先明确受众、目的、语气和交付格式。保持事实边界，避免空泛表达；重要主张标记依据，缺少信息时明确指出。',
-            '澄清目标 → 提取要点 → 组织结构 → 起草 → 校对与压缩。',
-            ['doc_retrieve'],
-            [
-                'public_search',
-                'web_fetch',
-                'extract_pdf',
-                'extract_word',
-                'extract_text',
-                'write_text_file',
-            ],
-        ),
-        (
-            'data',
-            '数据分析',
-            '数据质量、指标定义与可复核分析。',
-            '先定义指标、单位、时间范围与缺失值规则；区分相关与因果。结论必须能追溯到输入和计算过程。',
-            '核查数据 → 明确假设 → 计算 → 敏感性检查 → 报告局限。',
-            ['data-quality', 'project-audit'],
-            [
-                'extract_csv',
-                'extract_json',
-                'extract_jsonl',
-                'profile_csv',
-                'run_python_code',
-                'write_text_file',
-            ],
-        ),
     ]
     return [
         dict(
             zip(('id', 'name', 'description', 'prompt', 'workflow', 'skills', 'tools'), row),
             documents=[],
-            version=1,
+            version=2 if row[0] in ('research', 'learning', 'data') else 1,
             builtin=True,
         )
         for row in rows
@@ -167,7 +186,9 @@ class Experts:
     def profiles(self):
         with self.db() as db:
             custom = [json.loads(r[0]) for r in db.execute('SELECT body FROM profiles ORDER BY id')]
-        return templates() + custom
+        # Preserve user profiles created before a matching preset existed.
+        custom_ids = {p['id'] for p in custom}
+        return [p for p in templates() if p['id'] not in custom_ids] + custom
 
     def select(self, session, identifier):
         self.library.check(session)
@@ -194,7 +215,7 @@ class Experts:
                     self.validate(session, {key: profile[key] for key in FIELDS})
                 except (ValueError, LookupError, PermissionError):
                     continue
-            keywords = KEYWORDS.get(profile['id'], ())
+            keywords = KEYWORDS.get(profile['id'], ()) if profile['builtin'] else ()
             keyword_hits = sum(1 for word in keywords if word in query)
             profile_text = ' '.join(
                 str(profile[key]) for key in ('id', 'name', 'description', 'prompt', 'workflow')
@@ -282,7 +303,7 @@ class Experts:
 
     def save(self, session, data):
         data = self.validate(session, data)
-        if data['id'] in {p['id'] for p in templates()}:
+        if data['id'] in {p['id'] for p in self.profiles() if p['builtin']}:
             raise ValueError('预设不可覆盖，请复制为新领域 ID。')
         with self.db() as db:
             db.execute('BEGIN IMMEDIATE')
@@ -312,7 +333,7 @@ class Experts:
 
     def remove(self, session, identifier):
         self.library.check(session)
-        if identifier in {p['id'] for p in templates()}:
+        if identifier in {p['id'] for p in self.profiles() if p['builtin']}:
             raise ValueError('预设不可删除。')
         with self.db() as db:
             # Saved snapshots remain reproducible; removing a profile does not
