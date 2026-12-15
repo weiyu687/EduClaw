@@ -9,7 +9,19 @@
 <h2 id="section-1">先选合适的入口</h2>
 <p>普通解释或一次搜索用对话即可。需要读取多个来源、关联计算、写入与核对文件时使用任务模式。需要持续运行命令、观察报错并修复项目时使用持续终端 Agent。</p>
 <p>开始前明确输入目录、目标、输出位置与不允许的操作。技能可设置偏好，但无需逐个选择工具；权限仍由当前对话模式决定。</p>
-<h2 id="section-2">示例一：项目预算对账</h2>
+<h2 id="section-2">示例一：学情分析</h2>
+<p>将以下合成数据保存为 <code>quiz.csv</code>。在任务模式选择「学情分析」，把提示中的路径改成本机文件的绝对路径。</p>
+<pre><code class="language-csv">id,q1,q2
+S01,1,1
+S02,1,0
+S03,0,0
+S04,NA,NA
+</code></pre>
+<blockquote>
+<p>读取指定的 quiz.csv，检查重复编号。每题 1 表示正确，0 表示错误，NA 表示缺考。分别计算两题的正确率，缺考不计入分母。列出建议优先讲评的题目，说明依据，不展示个人排名。</p>
+</blockquote>
+<p>核对结果时，第一题应为 2/3，第二题应为 1/3。两题都有 3 份有效作答，应先讲评第二题。未提供题干时，不能仅凭分数推断具体错因。</p>
+<h2 id="section-3">拓展示例：班级活动预算对账</h2>
 <p>准备交易 CSV、预算 JSON、调整 JSONL 和规则 Markdown。将下文中的文件名替换为本机真实绝对路径，再输入任务模式：</p>
 <pre><code class="language-text">请读取我指定的交易 CSV、预算 JSON、调整 JSONL 和规则 Markdown，完成项目对账。
 先分别读取四个来源，再检查 CSV 的空值和重复记录。
@@ -48,10 +60,10 @@
 </tbody>
 </table>
 <p>平衡模式中，工作目录外读取需授权，Python 步骤需审阅；GUI 和 CLI 都可处理。自主执行只在你明确授权后自动推进。每个任务最多 12 步，模型计划可能与示例拆分不同。</p>
-<h2 id="section-3">示例二：学习进度分析</h2>
+<h2 id="section-4">示例二：学习进度分析</h2>
 <p>准备成绩 CSV（id、quiz、exam）、权重 JSON、出勤 JSONL 和课程说明文本，可选择 <code>learning-progress</code> 与 <code>data-quality</code> 技能偏好。</p>
 <p>目标是按 ID 关联记录，依照实际权重计算成绩，统计出勤，标注需要进一步支持的学习者，并附上质量问题和来源。结果用于学习反馈，不自动作出处分或录取决定。</p>
-<h2 id="section-4">示例三：项目测试与修复</h2>
+<h2 id="section-5">示例三：项目测试与修复</h2>
 <p>在持续终端面板选择项目目录，确认权限后输入：</p>
 <pre><code class="language-text">先检查当前目录的项目结构和测试入口，说明将运行哪些检查。
 运行已有测试，依据真实错误定位问题并做最小修复，再次运行测试。
@@ -59,12 +71,12 @@
 最后列出修改文件、实际测试结果与尚未解决的问题。
 </code></pre>
 <p>Agent 会观察输出再决定下一步，不只是执行一次 Python。根据审批模式，它可能在输入前等待确认。长程序可使用停止 Agent / Ctrl+C；关闭终端会结束其子进程，但不会回滚已有修改。</p>
-<h2 id="section-5">结果、暂停与恢复</h2>
+<h2 id="section-6">结果、暂停与恢复</h2>
 <p>在“结果证据”核对实际输出、状态和摘要完整性。失败或不确定的步骤不会自动重放。暂停阻止后续步骤；取消请求终止当前执行。服务重启后先核查状态，再决定恢复，不要仅根据页面关闭与否判断任务是否停止。</p>
 <p>CLI 用 <code>/sessions</code>、<code>/use ID</code> 和 <code>/任务 编号</code> 选择，<code>/状态</code>、<code>/结果</code> 查看；恢复和重规划通过相应预览与确认流程操作。GUI 支持文件、代码和工具逐步审批，重规划和更细的恢复诊断仍以 CLI 为主。</p>
-<h2 id="section-6">给开发者的中间结果约定</h2>
+<h2 id="section-7">给开发者的中间结果约定</h2>
 <p>需要被后续引用的 Python 输出应是单个合法 JSON，例如 <code>print(json.dumps(result, ensure_ascii=False))</code>，不要混入 Markdown 或日志。使用 <code>{{step:N:json:/field}}</code> 引用前序真实结果；单个引用值最多 12000 字符，解析后代码最多 32 KiB。大数据先聚合，避免把全部原始输入塞入代码。</p>
-<h2 id="section-7">实机验收脚本</h2>
+<h2 id="section-8">实机验收脚本</h2>
 <p><code>python scripts/windows_long_workflows_e2e.py</code> 使用隔离合成数据、真实模型、MCP 与 Docker，覆盖项目和学习流程。<code>--scenario project</code>、<code>learning</code>、<code>invalid</code> 可单独选择；失败场景检查前序结果保留、后续步骤不执行。</p>
 <p><code>python scripts/windows_interactive_terminal_e2e.py</code> 覆盖真实项目测试失败、修复、复测；<code>python scripts/windows_autonomy_e2e.py</code> 覆盖自主模式与逐步模式切换。真实模型和外部服务会影响运行，验收失败不能用伪造结果替代。</p>
-</article><footer>EduClaw · 当前开发版本 · Markdown 与 GitHub Wiki 同源<br><a href="https://github.com/weiyu687/EduClaw/tree/main/docs/wiki">查看文档源文件</a></footer></main><nav class="toc" aria-label="本页目录"><strong>本页内容</strong><a href="#section-1">先选合适的入口</a><a href="#section-2">示例一：项目预算对账</a><a href="#section-3">示例二：学习进度分析</a><a href="#section-4">示例三：项目测试与修复</a><a href="#section-5">结果、暂停与恢复</a><a href="#section-6">给开发者的中间结果约定</a><a href="#section-7">实机验收脚本</a></nav></div></body></html>
+</article><footer>EduClaw · 当前开发版本 · Markdown 与 GitHub Wiki 同源<br><a href="https://github.com/weiyu687/EduClaw/tree/main/docs/wiki">查看文档源文件</a></footer></main><nav class="toc" aria-label="本页目录"><strong>本页内容</strong><a href="#section-1">先选合适的入口</a><a href="#section-2">示例一：学情分析</a><a href="#section-3">拓展示例：班级活动预算对账</a><a href="#section-4">示例二：学习进度分析</a><a href="#section-5">示例三：项目测试与修复</a><a href="#section-6">结果、暂停与恢复</a><a href="#section-7">给开发者的中间结果约定</a><a href="#section-8">实机验收脚本</a></nav></div></body></html>

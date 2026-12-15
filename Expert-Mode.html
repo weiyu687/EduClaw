@@ -6,9 +6,51 @@
 <div class="layout"><aside><label for="search">搜索文档</label><input id="search" type="search" placeholder="功能、指令、故障…"><nav aria-label="文档目录"><a  href="index.html">项目概览</a><a  href="Getting-Started.html">安装与启动</a><a  href="GUI-Guide.html">GUI 使用指南</a><a aria-current="page" href="Expert-Mode.html">专家模式与检索</a><a  href="Commands.html">指令参考</a><a  href="Skills-and-Tools.html">技能与工具</a><a  href="Architecture.html">架构与安全</a><a  href="Long-Workflows.html">多文件长流程</a><a  href="Development.html">测试与开发</a><a  href="Troubleshooting.html">常见问题</a></nav><p>让每一步，都有据可查。</p></aside>
 <main id="content"><div id="search-results" aria-live="polite"></div><article><h1>专家模式与轻量检索</h1>
 <p>为一次请求选择领域配置，再用有明确答案的资料验证检索效果。</p>
-<h2 id="section-1">从通用助手到领域工作台</h2>
+<h2 id="section-1">按教学场景选择专家</h2>
 <p>专家模式是一层可配置的领域工作方法，不是另一个聊天或任务模式。它可同时用于普通对话、任务规划和持续终端 Agent。</p>
-<p>一个领域配置包含名称与说明、角色提示词、工作流程、已安装的 Skills、可信任务工具范围，以及统一资料库中的资料。内置研究分析、软件工程、内容与沟通、数据分析四个通用预设；可以复制定制，也可新建其他专业的配置。</p>
+<p>一个领域配置包含名称与说明、角色提示词、工作流程、已安装的 Skills、可信任务工具范围，以及统一资料库中的资料。内置配置可复制定制。已有会话保留原版本快照，需要新指导时请重新选择。</p>
+<table>
+<thead>
+<tr>
+<th>预设</th>
+<th>CLI 标识</th>
+<th>适用情境</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>备课与出题</td>
+<td><code>lesson-design</code></td>
+<td>对齐教学目标、时间、活动和练习，分开题面和参考答案</td>
+</tr>
+<tr>
+<td>作业反馈</td>
+<td><code>assignment-review</code></td>
+<td>根据学生原作与量规给出订正追问和待复核项</td>
+</tr>
+<tr>
+<td>学情分析</td>
+<td><code>data</code></td>
+<td>检查缺考、重复记录、分值范围和班级共性问题</td>
+</tr>
+<tr>
+<td>家校沟通</td>
+<td><code>learning</code></td>
+<td>起草通知，标出未确认事项</td>
+</tr>
+<tr>
+<td>教学研究</td>
+<td><code>research</code></td>
+<td>比较教材与文献证据，标出局限</td>
+</tr>
+<tr>
+<td>软件工程</td>
+<td><code>software</code></td>
+<td>准备编程演示、检查代码和运行测试</td>
+</tr>
+</tbody>
+</table>
+<p>作业反馈、学情分析和家校沟通预设的任务工具清单不含公开检索和本机终端。工具范围只约束任务规划，不能代替提交前的去标识处理。</p>
 <p><img src="assets/ui/experts.png" alt="专家模式与领域预设" /></p>
 <h2 id="section-2">GUI 操作</h2>
 <ol>
@@ -28,7 +70,7 @@
 <p>CLI 启动不再额外发送模型探测请求；查看和切换本地配置不依赖模型账户余额，但仍需有效的本地模型配置。真正的模型请求失败时不会生成替代结果。</p>
 <h2 id="section-4">CLI 与扩展</h2>
 <pre><code class="language-text">/expert list
-/expert use research
+/expert use lesson-design
 /expert show
 /expert off
 /expert import &quot;D:\profiles\my-domain.json&quot;
@@ -77,4 +119,4 @@ python scripts/setup_retrieval.py
 <li><a href="https://arxiv.org/abs/2605.10114">SkillRAE（2026）</a>：研究检索技能与执行上下文的组织，启发有预算的领域指导组装；本项目使用显式选择与版本快照，不是该论文的训练/检索系统。</li>
 <li><a href="https://github.com/MinishLab/model2vec">Model2Vec 官方实现</a>和 <a href="https://huggingface.co/minishlab/potion-multilingual-128M">POTION 多语言模型卡</a>：本地静态向量的实现及模型来源，遵循其 MIT 许可。轻量主要指 CPU 推理成本，模型权重本身约 512 MB。</li>
 </ul>
-</article><footer>EduClaw · 当前开发版本 · Markdown 与 GitHub Wiki 同源<br><a href="https://github.com/weiyu687/EduClaw/tree/main/docs/wiki">查看文档源文件</a></footer></main><nav class="toc" aria-label="本页目录"><strong>本页内容</strong><a href="#section-1">从通用助手到领域工作台</a><a href="#section-2">GUI 操作</a><a href="#section-3">对话转任务与专家推荐</a><a href="#section-4">CLI 与扩展</a><a href="#section-5">本地轻量语义检索</a><a href="#section-6">实测与适用边界</a><a href="#section-7">研究依据</a></nav></div></body></html>
+</article><footer>EduClaw · 当前开发版本 · Markdown 与 GitHub Wiki 同源<br><a href="https://github.com/weiyu687/EduClaw/tree/main/docs/wiki">查看文档源文件</a></footer></main><nav class="toc" aria-label="本页目录"><strong>本页内容</strong><a href="#section-1">按教学场景选择专家</a><a href="#section-2">GUI 操作</a><a href="#section-3">对话转任务与专家推荐</a><a href="#section-4">CLI 与扩展</a><a href="#section-5">本地轻量语义检索</a><a href="#section-6">实测与适用边界</a><a href="#section-7">研究依据</a></nav></div></body></html>
