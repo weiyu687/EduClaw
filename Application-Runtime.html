@@ -5,6 +5,7 @@
 <body><a class="skip" href="#content">跳到正文</a><header><a class="brand" href="index.html">E <strong>EduClaw</strong><span>文档</span></a><div><a href="https://github.com/weiyu687/EduClaw/wiki">Wiki</a><a href="https://github.com/weiyu687/EduClaw">GitHub ↗</a></div></header>
 <div class="layout"><aside><label for="search">搜索文档</label><input id="search" type="search" placeholder="功能、指令、故障…"><nav aria-label="文档目录"><a  href="index.html">项目概览</a><a  href="Getting-Started.html">安装与启动</a><a  href="GUI-Guide.html">GUI 使用指南</a><a  href="Expert-Mode.html">专家模式与检索</a><a  href="Commands.html">指令参考</a><a  href="Skills-and-Tools.html">技能与工具</a><a  href="Architecture.html">架构与安全</a><a aria-current="page" href="Application-Runtime.html">独立应用与插件 SDK</a><a  href="Long-Workflows.html">多文件长流程</a><a  href="Development.html">测试与开发</a><a  href="Troubleshooting.html">常见问题</a></nav><p>让每一步，都有据可查。</p></aside>
 <main id="content"><div id="search-results" aria-live="polite"></div><article><h1>用 EduClaw 构建独立应用</h1>
+<p>如果只想运行已有工作台，请转到<a href="Getting-Started.html">安装与启动</a>。本页面向需要独立配置、存储和插件的应用开发者。</p>
 <h2 id="section-1">设计决策</h2>
 <p>采用 <strong>小内核、可选能力插件、应用自己的组合入口</strong>。EduClaw 工作台是产品；<code>educlaw-runtime</code> 是可嵌入其他产品的后端库。应用可以直接导入 SDK，也可以把相同运行时放在 HTTP 服务后面。运行应用不需要先启动工作台，界面可由 React、Vue、桌面框架、移动端或应用原有后端提供。</p>
 <p>参考 <a href="https://github.com/deepseek-ai/deepseek-harness">DeepSeek Harness</a> 的插件组合思路，借鉴其可替换能力与生命周期，不引入 Cordis/TypeScript 作为现有 Python 后端的强制依赖。数据所有权、能力检查和运行记录保留在内核，业务与模型适配留给应用作者。</p>
@@ -253,7 +254,7 @@ plugin = Plugin(&quot;mybusiness&quot;, setup, api_version=1)
 </code></pre>
 <p>测试覆盖两个应用使用相同会话 ID 时的历史、资料、事件隔离；插件开关；自定义工具与白名单；整个工具批次预验证；取消与重启；请求幂等；生命周期回滚；HTTP 鉴权、CORS 及真实本机模型协议请求。打包验收另外在不含平台依赖的独立 venv 安装 wheel、启动多个应用、从 HTTP 调用示例业务与 agent API。</p>
 <p>接下来迁移旧能力时遵循同一验收标准：先显式注入应用上下文，再移除模块级全局状态，最后以两个应用并行测试证明隔离。工作台最终可以成为使用同一 SDK 的默认应用；这一步不能用直接更换平台数据目录代替。</p>
-<h2 id="section-9">本次验证记录（2026-10-22）</h2>
+<h2 id="section-9">历史验收记录（2026-10-22）</h2>
 <p>正式 Python 回归 588 项通过，其中新增 SDK 测试 25 项；两个已有手动异步记忆脚本按项目原约定排除。独立 venv 中安装 wheel 后，两个应用进程经真实本机 HTTP 与确定性模型协议夹具完成并行工具调用、业务数据与会话隔离、事件记录、重启及请求幂等验证。安装包只包含 <code>educlaw</code> 命名空间和分发元数据，无平台数据库、密钥或缓存。</p>
-<p>这项验收证明后端协议、工具链和隔离行为；模型夹具不等于真实 LLM。现有真实模型提供方检查返回 HTTP 402，真实模型验收未通过，需解决提供方计费或访问问题后重试。完整开发记录见<a href="https://github.com/weiyu687/EduClaw/blob/codex/roadmap-development/docs/DEVELOPMENT_STATUS.md">源码中的阶段记录</a>。</p>
-</article><footer>EduClaw · 当前开发版本 · Markdown 与 GitHub Wiki 同源<br><a href="https://github.com/weiyu687/EduClaw/tree/codex/roadmap-development/docs/wiki">查看文档源文件</a></footer></main><nav class="toc" aria-label="本页目录"><strong>本页内容</strong><a href="#section-1">设计决策</a><a href="#section-2">已实现的范围</a><a href="#section-3">安装与创建</a><a href="#section-4">配置与隔离</a><a href="#section-5">Python SDK</a><a href="#section-6">编写插件</a><a href="#section-7">HTTP 与界面接入</a><a href="#section-8">验证与迁移路线</a><a href="#section-9">本次验证记录（2026-10-22）</a></nav></div></body></html>
+<p>这项验收证明后端协议、工具链和隔离行为；模型夹具不等于真实 LLM。当时的真实模型提供方检查返回 HTTP 402，真实模型验收未通过，需解决提供方计费或访问问题后重试。完整开发记录见<a href="https://github.com/weiyu687/EduClaw/blob/codex/roadmap-development/docs/DEVELOPMENT_STATUS.md">源码中的阶段记录</a>。</p>
+</article><footer>EduClaw · 当前开发版本 · Markdown 与 GitHub Wiki 同源<br><a href="https://github.com/weiyu687/EduClaw/tree/codex/roadmap-development/docs/wiki">查看文档源文件</a></footer></main><nav class="toc" aria-label="本页目录"><strong>本页内容</strong><a href="#section-1">设计决策</a><a href="#section-2">已实现的范围</a><a href="#section-3">安装与创建</a><a href="#section-4">配置与隔离</a><a href="#section-5">Python SDK</a><a href="#section-6">编写插件</a><a href="#section-7">HTTP 与界面接入</a><a href="#section-8">验证与迁移路线</a><a href="#section-9">历史验收记录（2026-10-22）</a></nav></div></body></html>
